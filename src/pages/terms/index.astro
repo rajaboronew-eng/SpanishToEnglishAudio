@@ -1,0 +1,389 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const limitedDemoEnabled = import.meta.env.PUBLIC_ENABLE_LIMITED_DEMO === 'true';
+const turnstileTestEnabled =
+	import.meta.env.PUBLIC_ENABLE_TURNSTILE_TEST === 'true' &&
+	Boolean(import.meta.env.PUBLIC_TURNSTILE_SITEKEY);
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="Terms of Use | Spanish Audio Translator"
+	description="Terms for using this local preview: local audio selection and original replay, fixed examples and the optional local demo, copying and Reset example, and how to prepare feedback."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="terms" />
+
+		<main id="main" class="terms-main" tabindex="-1">
+			<div class="wrap">
+				<div class="terms-inner">
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Terms of Use</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Preview terms</p>
+						<h1 class="terms-title" id="page-title">Terms of Use</h1>
+						<p class="page-lede">
+							{liveAudioEnabled ? (
+								<>
+									These terms describe an opt-in local live-audio preview of Spanish Audio
+									Translator. You can choose or record audio for original playback, read a fixed
+									translation example, and use the separate <strong>Translate audio</strong> section
+									to convert one clip and submit it for English text
+									{liveAudioProfile === 'live'
+										? ' from Groq through the local backend.'
+										: ' from a fixed synthetic local test result (no Groq request).'}{' '}
+									This is not a production or commercial service.
+								</>
+							) : (
+								<>
+									These terms describe the current local preview of Spanish Audio Translator. You can
+									choose or record audio for original playback, read a fixed translation example,
+									and, in a demo-enabled local build, request a fixed sample from the local server
+									while translation stays off. The notes below cover what you can do here rather than
+									a commercial service.
+								</>
+							)}
+						</p>
+					</header>
+
+					<section id="preview" class="terms-section" aria-labelledby="preview-heading">
+						<header class="terms-head">
+							<p class="eyebrow">What is available</p>
+							<h2 class="terms-heading" id="preview-heading">Using the preview</h2>
+						</header>
+						<div class="terms-prose">
+							<p>
+								Visitors can switch between the <strong>Choose audio</strong> and{' '}
+								<strong>Record voice</strong> views, choose or drop one audio file up to 10 MiB
+								and 60 seconds, record up to 60 seconds when the browser supports it, replay the
+								original locally, inspect the fixed Spanish and English example, and copy its
+								English text. Chosen files, dropped files and recordings are checked against the
+								same 10 MiB and 60-second limits, and a file whose playable length cannot be
+								confirmed is rejected. A recording that exceeds a limit may remain available for
+								local replay, but the demo action is blocked until a valid clip is chosen. The
+								example is a sample sentence pair, not a translation of audio you provide.
+							</p>
+							<p>
+								{liveAudioEnabled ? (
+									<>
+										Choosing, recording, and replaying audio stays local. In this opt-in profile,
+										pressing <strong>Translate audio</strong> is a separate explicit action that
+										converts the clip to canonical WAV, uploads it to the same-origin local endpoint
+										after Cloudflare Turnstile verification, and{' '}
+										{liveAudioProfile === 'live'
+											? 'asks the local backend to send it to Groq for English text. Groq is a third-party service governed by its own terms and privacy policy; this preview is not a production service and does not promise any particular Groq retention period.'
+											: 'returns a fixed synthetic result without contacting Groq. The result is not a translation of your audio.'}{' '}
+										Limits include 60 seconds of audio, a 10-dispatch local safety cap default, and
+										local test quotas; a dispatched request cannot be recalled by canceling the
+										page, and a counted request may stay counted if the response is lost. No English
+										audio is generated.
+									</>
+								) : (
+									<>
+										The audio controls work locally. A chosen or recorded clip is not uploaded,
+										transcribed, or translated, and no synthetic English playback is generated. In a
+										demo-enabled local build, pressing <strong>Run translation demo</strong> sends
+										only a fixed JSON request to the local server for a fixed English sample; the
+										request contains no audio or file details, and the sample is not a translation of
+										your clip. In a tracked local preview, an accepted demo request increments an
+										aggregate daily counter containing only the UTC date and total count; no visitor
+										history or file details are stored. A counted request can remain counted if the
+										response is lost, and a manual retry is another request.
+									</>
+								)}{' '}
+								The page does not request microphone permission on load, when you switch panels, or
+								when the address fragment changes; it asks only after you press{' '}
+								<em>Start recording</em>. If recording is unavailable in your browser, file selection
+								stays available. A clip stays in the page until you replace or remove it, and{' '}
+								<strong>Reset example</strong> does not remove it. To read the sample pair,{' '}
+								<a href="/#results">view the translation example</a> on the homepage.
+							</p>
+							{limitedDemoEnabled && (
+								<p>
+									<strong>Limited local demo.</strong> This build applies local test limits of 2
+									accepted demo requests per rolling minute and 5 per UTC day for the fixed
+									synthetic client, plus 90 accepted requests per UTC day site-wide. Rejected or
+									malformed requests consume no slot. These are local-only safeguards, not
+									production quotas or billing accounting; a counted request may stay counted if
+									the response is lost, and a retry is another attempt.
+								</p>
+							)}
+							{turnstileTestEnabled && (
+								<p>
+									<strong>Turnstile test verification.</strong> In this opt-in local test build,
+									pressing <strong>Run translation demo</strong> asks Cloudflare Turnstile to
+									verify the request using Cloudflare’s public dummy test keys. Cloudflare
+									receives a verification request and standard challenge data; your audio and
+									this page’s file details are not sent to Cloudflare or the local demo
+									endpoint. The test profile is loopback-only, simulates outcomes, and provides
+									no live bot protection; production Turnstile needs real credentials and
+									hostname/action verification.
+								</p>
+							)}
+						</div>
+					</section>
+
+					<section id="accuracy" class="terms-section" aria-labelledby="accuracy-heading">
+						<header class="terms-head">
+							<p class="eyebrow">Reading the sample</p>
+							<h2 class="terms-heading" id="accuracy-heading">
+								Using the example responsibly
+							</h2>
+						</header>
+						<div class="terms-prose">
+							<p>
+								The example illustrates how a translation can preserve a correction in speech.
+								The Spanish sentence first rules out two o’clock and then gives three as the
+								meeting time; if the negation were dropped, the English would point to the wrong
+								time. When you share the example, identify it as an illustration. It is one
+								fixed sentence pair, not evidence of measured accuracy or a certified
+								translation.
+							</p>
+							<p>
+								Check names, amounts, and times against the original: a misheard time or number
+								can change a schedule or a payment. For a practical checklist, see{' '}
+								<a href="/methodology/#limits">what to check in a translation</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="privacy" class="terms-section" aria-labelledby="privacy-heading">
+						<header class="terms-head">
+							<p class="eyebrow">Text and clipboard</p>
+							<h2 class="terms-heading" id="privacy-heading">Privacy and copied text</h2>
+						</header>
+						<div class="terms-prose">
+							<p>
+								Copying is not a submission. Copying the English example or the blank report
+								template places text on your device&rsquo;s clipboard and does not send information
+								to this site or to a translation service. There is no form or email submission
+								channel, and the site does not read or save clipboard contents. {liveAudioEnabled ? (
+									<>
+										The only audio submission path in this opt-in profile is the explicit{' '}
+										<strong>Translate audio</strong> action described above; canceling after
+										dispatch cannot recall the recording.
+									</>
+								) : (
+									<>
+										Audio you choose or record is held temporarily in the page; removing it clears
+										only this site&rsquo;s copy and leaves the original file on your device
+										untouched. The optional local demo sends only a fixed request to the local
+										server and is not an audio submission channel.
+									</>
+								)}
+							</p>
+							<p>
+								<strong>Reset example</strong> returns the address to the page path without
+								fragments, selects <strong>Choose audio</strong>, and restores the example’s
+								starting state. It leaves your chosen or recorded clip, earlier browser history
+								entries, and clipboard contents alone. For details, read{' '}
+								<a href="/privacy/#processing">how the preview handles data</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="feedback" class="terms-section" aria-labelledby="feedback-heading">
+						<header class="terms-head">
+							<p class="eyebrow">Notes for review</p>
+							<h2 class="terms-heading" id="feedback-heading">Preparing feedback</h2>
+						</header>
+						<div class="terms-prose">
+							<p>
+								The Contact page offers a blank issue report template with fields for the page
+								or section, issue type, action or phrase, expected result or intended meaning,
+								observed result, and optional browser. Use the template to{' '}
+								<a href="/contact/#report">prepare a correction note</a>, and leave out personal
+								details such as names, addresses, phone numbers, account numbers, or private
+								recordings.
+							</p>
+							<p>
+								This page and the Contact page provide no way to submit the note. There is no
+								form or email address, so a note you prepare stays on your device and nothing
+								from the note is sent. The homepage’s local audio picker is not a submission
+								channel either; its optional local demo sends only a fixed sample request to the
+								local server.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="terms" />
+	</div>
+</Layout>
+
+<style>
+	.terms-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.terms-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.terms-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.terms-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.terms-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.terms-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.terms-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.terms-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.terms-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.terms-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.terms-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.terms-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.terms-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.terms-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.terms-prose p + p {
+		margin-top: 14px;
+	}
+
+	.terms-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+</style>

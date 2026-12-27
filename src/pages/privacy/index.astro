@@ -1,0 +1,489 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const limitedDemoEnabled = import.meta.env.PUBLIC_ENABLE_LIMITED_DEMO === 'true';
+const turnstileTestEnabled =
+	import.meta.env.PUBLIC_ENABLE_TURNSTILE_TEST === 'true' &&
+	Boolean(import.meta.env.PUBLIC_TURNSTILE_SITEKEY);
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="Audio Translation Privacy | Spanish Audio Translator"
+	description="How this local preview handles audio you choose or record, fixed examples and the optional local demo, copied text, on-device playback, microphone permission, no audio upload, browser history, and site storage."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="privacy" />
+
+		<main id="main" class="privacy-main" tabindex="-1">
+			<div class="wrap">
+				<div class="privacy-inner">
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Privacy</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Data handling</p>
+						<h1 class="privacy-title" id="page-title">Privacy and data handling</h1>
+						<p class="page-lede">
+							{liveAudioProfile === 'live' ? (
+								<>
+									You can choose a saved audio file or record a clip and replay the original here.
+									Audio stays in this browser until you press <strong>Translate audio</strong> in the
+									opt-in live-translation section; that action converts the clip, uploads it to the
+									local backend, and sends it to Groq for English text. Nothing is sent automatically,
+									and no generated English audio is created.
+								</>
+							) : liveAudioProfile === 'test' ? (
+								<>
+									You can choose a saved audio file or record a clip and replay the original here.
+									Audio stays in this browser until you press <strong>Translate audio</strong> in the
+									opt-in test section; that action converts and uploads the clip to the local backend
+									for a fixed synthetic result. No Groq request is made and the result is not a
+									translation of your audio.
+								</>
+							) : (
+								<>
+									You can choose a saved audio file or record a clip and replay the original here,
+									but your audio is not uploaded or translated. This local preview keeps audio
+									handling in your browser. The static example and the optional local demo sample
+									are fixed content, not translations of your audio.
+								</>
+							)}
+						</p>
+						<p class="scope-note">
+							{liveAudioProfile === 'live' ? (
+								<>
+									<strong>Current scope.</strong> Local recording and original playback stay in this
+									browser tab. Only the explicit <strong>Translate audio</strong> action converts the
+									chosen or finalized clip to canonical WAV, uploads it to the same-origin local
+									endpoint, and asks the local backend to send it to Groq. Cloudflare Turnstile verifies
+									the request before upload. Microphone permission is still requested only after you
+									press <em>Start recording</em>. Groq is a third-party service and handles the
+									submitted audio under its own terms and privacy policy; this preview makes no promise
+									about Groq retention or deletion.
+								</>
+							) : liveAudioProfile === 'test' ? (
+								<>
+									<strong>Current scope.</strong> Local recording and original playback stay in this
+									browser tab. Only the explicit <strong>Translate audio</strong> action converts the
+									chosen or finalized clip to canonical WAV and uploads it to the same-origin local
+									endpoint, which returns a fixed synthetic result without contacting Groq. Cloudflare
+									Turnstile verifies the request before upload. Microphone permission is still requested
+									only after you press <em>Start recording</em>.
+								</>
+							) : (
+								<>
+									<strong>Current scope.</strong> Audio you choose or record stays in this browser tab
+									and is never sent for translation. Microphone permission is requested only after
+									you press <em>Start recording</em>. There is no audio submission channel. In a
+									demo-enabled local build, <strong>Run translation demo</strong> sends only a fixed
+									JSON request to the local server for a fixed sample; it does not send your audio or
+									file details. You can replay the original, read the fixed example, and copy text
+									to your device&apos;s clipboard.
+								</>
+							)}
+						</p>
+					</header>
+
+					<section id="local" class="privacy-section" aria-labelledby="local-heading">
+						<header class="privacy-head">
+							<p class="eyebrow">Audio controls</p>
+							<h2 class="privacy-heading" id="local-heading">Before you choose a recording</h2>
+						</header>
+						<div class="privacy-prose">
+							<p>
+								The <strong>Choose audio</strong> and <strong>Record voice</strong> panels let you
+								work with one local clip. Choose or drop a saved file up to 10 MiB and 60 seconds, or
+								press <em>Start recording</em> to capture up to 60 seconds when your browser
+								supports it. File selection, drag-and-drop and recordings share the same local
+								limits; a file that is too large, too long, or whose playable length cannot be
+								confirmed is rejected. Choosing a file does not request microphone permission.
+								Switching panels, changing the address fragment, or opening a link does not open the
+								file picker or start a recorder.
+							</p>
+							<p>
+								Your browser reads a chosen file locally to check that it is playable before
+								offering original playback. <a href="/#upload">Open the local audio panel</a> on
+								the homepage, or read <a href="/#record">how recording works</a>. The clip stays in
+								the page until it is replaced, removed, or the page is left. A recording that
+								exceeds a limit can remain available for local replay, but the demo action is
+								blocked until a valid clip is chosen.
+							</p>
+						</div>
+					</section>
+
+					<section id="processing" class="privacy-section" aria-labelledby="processing-heading">
+						<header class="privacy-head">
+							<p class="eyebrow">Examples and text</p>
+							<h2 class="privacy-heading" id="processing-heading">
+								What happens to audio and text
+							</h2>
+						</header>
+						<div class="privacy-prose">
+							<p>
+								The homepage example is a fixed Spanish–English sentence pair stored in the page.
+								It is not a transcript or translation of audio you choose or record, and opening
+								it does not contact a translation service or send a request containing audio.
+							</p>
+							<p>
+								<strong>Optional local demo.</strong> In a demo-enabled build served on loopback,
+								pressing <strong>Run translation demo</strong> sends only a fixed JSON body,
+								<code>{'{"mode":"mock"}'}</code>, to the same-origin local endpoint{' '}
+								<code>/api/translate</code>. The request contains no audio, file name, size, type,
+								transcript, recording ID, or other user text. The local server returns a fixed
+								English sample; it is not a translation of your recording and does not call a
+								third-party translation service. In a tracked local preview, an accepted demo
+								request also increments a local SQLite counter containing only the UTC date and
+								an aggregate daily count. It does not store a visitor history, and no audio, file
+								details, IP address, request headers, credentials, or browser identifiers are
+								written to the counter. A request already counted may stay counted if the browser
+								cancels or loses the response; a manual retry is another request.
+							</p>
+							{limitedDemoEnabled && (
+								<p>
+									<strong>Limited local demo.</strong> In this limited demo build, accepted demo
+									requests are recorded in an isolated local SQLite limiter as a fixed synthetic
+									client label (<code>local-demo</code>) and bounded admission timestamps for the
+									current UTC day plus the last rolling minute. Rejected attempts add no row. It
+									stores no real visitor identifier, IP address, request headers, cookies, audio,
+									or file details. Expired rows are pruned on a later admission attempt. These
+									are local test limits only, not production quotas, billing, or translation
+									accounting.
+								</p>
+							)}
+							{turnstileTestEnabled && !liveAudioEnabled && (
+								<p>
+									<strong>Cloudflare Turnstile test verification.</strong> In this opt-in local
+									test build, pressing <strong>Run translation demo</strong> first loads
+									Cloudflare’s Turnstile script from <code>challenges.cloudflare.com</code> and
+									asks Cloudflare to verify a request. Cloudflare receives that verification
+									request and standard challenge data; this page does not pass your audio, file
+									name, clip details, or other user text to Cloudflare. The local server sends
+									the verification token and the local test secret to Cloudflare Siteverify. This
+									preview uses Cloudflare’s public dummy test keys, which simulate outcomes and
+									provide no live bot protection. The token is held in page memory only for the
+									attempt, sent to the local endpoint as a request header, and discarded after the
+									attempt; it is not placed in URLs, browser storage, or logs. The test profile is
+									loopback-only and does not imply production Turnstile security.
+								</p>
+							)}
+							{liveAudioEnabled && (
+								<p>
+									<strong>{liveAudioProfile === 'live' ? 'Live audio translation.' : 'Synthetic live-audio test.'}</strong>{' '}
+									Only after you press <strong>Translate audio</strong>, this page converts the
+									selected or finalized clip locally with Web Audio into a 16 kHz mono 16-bit PCM WAV
+									and sends that temporary copy to the same-origin local endpoint{' '}
+									<code>/api/translate-audio</code>. The local backend verifies a fresh Cloudflare
+									Turnstile token, checks local limits, and{' '}
+									{liveAudioProfile === 'live'
+										? 'forwards the WAV in one server-side request to Groq Whisper Large V3 for English text only. Groq receives the audio and standard request metadata under its own terms; review Groq&rsquo;s terms and privacy policy before using a real recording. This local preview does not claim how long Groq retains data, and it does not offer a production service or guaranteed deletion.'
+										: 'returns a fixed synthetic result without calling Groq. No audio leaves the local backend and the result is not a translation of your recording.'}{' '}
+									Cloudflare Turnstile receives the verification request and standard challenge data,
+									not the audio. The temporary WAV is not stored by this page or endpoint, and the
+									response contains text only; no generated English audio is produced. Canceling
+									before dispatch stops the browser request, but a request already dispatched cannot
+									be recalled. The server stores local aggregate admission timestamps, reserved
+									seconds, a dispatch counter, circuit state, denial counters, and attempt outcome
+									categories in its isolated SQLite Durable Object; it does not store audio,
+									transcript or result text, original filenames, Turnstile tokens, or the Groq key.
+									The local safety dispatch cap persists until changed in the ignored server env.
+								</p>
+							)}
+							{liveAudioEnabled ? (
+								<p>
+									Audio you choose or record is also held in page memory and exposed through a
+									temporary browser object URL for the native audio player. It is not written to
+									cookies, localStorage, sessionStorage, or IndexedDB. Removing or replacing the clip
+									releases this page&rsquo;s copy; removing it clears only this site&rsquo;s clip and
+									does not delete or alter the original file on your device. The page also releases
+									its copy when you leave or refresh it, but that does not guarantee deletion from
+									browser caches, backups, or other copies outside this page.
+								</p>
+							) : (
+								<p>
+									Audio you choose or record is held in memory in this page and exposed through a
+									temporary browser object URL for the native audio player. The site does not upload
+									the clip, send it to a translation service, transcribe it, or translate it. It is
+									not written to cookies, localStorage, sessionStorage, or IndexedDB. Removing or
+									replacing the clip releases this page&rsquo;s copy; removing it clears only this
+									site&rsquo;s clip and does not delete or alter the original file on your device.
+									The page also releases its copy when you leave or refresh it, but that does not
+									guarantee deletion from browser caches, backups, or other copies outside this page.
+								</p>
+							)}
+							<p>
+								The <strong>Copy English text</strong> button and the Contact page&rsquo;s{' '}
+								<strong>Copy report template</strong> button place text on your device’s clipboard
+								only. Copying does not send the text to this site or to a translation service.
+								Contact has no form, email address, or submission channel; a copied report stays on
+								your device and is not submitted. Before writing one, see{' '}
+								<a href="/contact/#privacy">what to leave out of a report</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="voices" class="privacy-section" aria-labelledby="voices-heading">
+						<header class="privacy-head">
+							<p class="eyebrow">Microphone and sound</p>
+							<h2 class="privacy-heading" id="voices-heading">Recording and playback</h2>
+						</header>
+						<div class="privacy-prose">
+							<p>
+								Microphone recording uses your browser’s microphone only after you press{' '}
+								<em>Start recording</em> in <strong>Record voice</strong>. Recording is available
+								only when the browser supports audio capture and recording on a secure connection;
+								otherwise file selection stays available. Your browser or operating system
+								controls permission, and blocking it does not remove file selection. The page
+								stops all microphone tracks when you stop or cancel a recording, leave{' '}
+								<strong>Record voice</strong>, hide the page, or leave the page; an unfinished
+								take is discarded.
+							</p>
+							<p>
+								You can replay the original audio you choose or record with the native audio
+								controls. Playback does not start automatically, and removing or replacing the
+								clip stops playback. The waveform graphics and audio icons elsewhere on the page
+								are decorative. The preview does not generate spoken English playback, transcribe
+								audio, or translate it.
+							</p>
+						</div>
+					</section>
+
+					<section id="retention" class="privacy-section" aria-labelledby="retention-heading">
+						<header class="privacy-head">
+							<p class="eyebrow">Browser storage</p>
+							<h2 class="privacy-heading" id="retention-heading">What stays in your browser</h2>
+						</header>
+						<div class="privacy-prose">
+							<p>
+								In this preview, the site does not write cookies, localStorage, sessionStorage, or
+								IndexedDB, and no analytics scripts are included. Its font and styles load from the
+								same site. Temporary audio held in memory and its object URL are not persistent
+								site storage.
+							</p>
+							<p>
+								Switching between <strong>Choose audio</strong> and <strong>Record voice</strong>,
+								or opening the example, adds a fragment such as #upload, #record, or #results to
+								the address bar and a corresponding entry to your browser’s history.{' '}
+								<strong>Reset example</strong> in the fixed sample returns the address to the page
+								path without those fragments, selects <strong>Choose audio</strong>, and leaves
+								your chosen or recorded clip untouched. It does not remove earlier history entries
+								your browser recorded or clear your clipboard. The copy buttons place text on your
+								device’s clipboard; the site does not read or save clipboard contents.
+							</p>
+							<p>
+								The optional local demo endpoint does not log request bodies, headers, or audio.
+								A tracked local preview keeps only the aggregate daily demo counter described
+								above. Those browser features are separate from this page. This local preview runs
+								on your machine; if it is hosted publicly later, a hosting provider may keep
+								request logs such as IP addresses, timestamps, and browser details. This page
+								does not describe hosting-log or retention settings; those would need to be
+								checked before a public launch.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="privacy" />
+	</div>
+</Layout>
+
+<style>
+	.privacy-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.privacy-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.privacy-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.privacy-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.privacy-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.privacy-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.privacy-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.privacy-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 2.4vw, 24px) clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.privacy-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.privacy-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.privacy-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.privacy-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.privacy-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.privacy-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.privacy-prose p + p {
+		margin-top: 14px;
+	}
+
+	.privacy-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 560px) {
+		.scope-note {
+			padding: 18px;
+		}
+	}
+</style>

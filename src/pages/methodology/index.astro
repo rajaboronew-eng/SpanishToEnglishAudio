@@ -1,0 +1,780 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="Spanish Audio Translation Accuracy and Methodology"
+	description="How to verify a Spanish audio translation: check names, numbers, negation, and meaning changes, see what the fixed example shows, and review planned tests."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="methodology" />
+
+		<main id="main" class="methodology-main" tabindex="-1">
+			<div class="wrap">
+				<div class="methodology-inner">
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Methodology</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Spanish audio translation accuracy</p>
+						<h1 class="methodology-title" id="page-title">
+							How to check a Spanish audio translation
+						</h1>
+						<p class="page-lede">
+							Compare the English with the original Spanish before you rely on it. Listen for
+							names, numbers, dates, times, units, and negation, then ask whether the English would
+							lead you to the same decision as the audio.
+						</p>
+						<p class="scope-note">
+							{liveAudioEnabled ? (
+								<>
+									<strong>Scope.</strong> The homepage uses a fixed example. This opt-in local profile
+									also includes explicit <strong>Translate audio</strong> text output
+									{liveAudioProfile === 'live'
+										? ' from Groq through the local backend; it is a local preview, not a validated production service, and Groq handling follows Groq&rsquo;s terms and privacy policy.'
+										: ' from a fixed synthetic server result without calling Groq or truly translating your audio.'}{' '}
+									We haven&rsquo;t measured translation accuracy on audio recordings.
+								</>
+							) : (
+								<>
+									<strong>Scope.</strong> The homepage uses a fixed example. In a demo-enabled local
+									build, <strong>Run translation demo</strong> requests a fixed sample from the local
+									server without sending audio or file details; it does not translate your audio. We
+									haven&rsquo;t measured translation accuracy on audio recordings yet.
+								</>
+							)}
+						</p>
+					</header>
+
+					<section id="process" class="m-section" aria-labelledby="process-heading">
+						<header class="m-head">
+							<p class="eyebrow">From audio to meaning</p>
+							<h2 class="m-title" id="process-heading">From Spanish speech to English meaning</h2>
+						</header>
+						<div class="m-prose">
+							<p>
+								The <strong>original recording</strong> is the audio itself: the Spanish voices,
+								pauses, and background sound. It is the reference to return to whenever the English
+								wording looks doubtful.
+							</p>
+							<p>
+								A <strong>Spanish transcript</strong> is a written copy of what was said, in
+								Spanish. It can make a passage easier to review, but it is not a translation, and
+								not every translation system needs one. The <strong>translated English text</strong> is
+								the English meaning: what a reader can understand and act on. Optional spoken
+								playback reads that English text aloud; it is a convenience layered on top of the
+								text, not a separate source of truth.
+							</p>
+							<p>
+								{liveAudioProfile === 'live' ? (
+									<>
+										Generated English playback remains off. In this opt-in preview, original replay
+										stays local and <strong>Translate audio</strong> explicitly sends one converted
+										clip through the local backend to Groq for English text only. To see the fixed
+										illustration,{' '}
+										<a href="/#results">view the fixed English translation example</a>. No
+										translation-accuracy benchmark has been run on the live output.
+									</>
+								) : liveAudioProfile === 'test' ? (
+									<>
+										Generated English playback remains off. In this opt-in local test profile,
+										original replay stays local and <strong>Translate audio</strong> explicitly
+										uploads one converted clip to the local backend for a fixed synthetic result;
+										no Groq request is made and the result is not real translation output. To see
+										the fixed illustration,{' '}
+										<a href="/#results">view the fixed English translation example</a>.
+									</>
+								) : (
+									<>
+										Translation and generated English playback are off in this preview. You can
+										choose or record audio and replay the original on the homepage; to see a fixed
+										illustration of the intended result,{' '}
+										<a href="/#results">view the fixed English translation example</a>. In a
+										demo-enabled local build, <strong>Run translation demo</strong> sends only a
+										fixed JSON request to the local server for a fixed sample; your audio and file
+										details are not sent, and the sample is not a translation of your clip.
+									</>
+								)}
+							</p>
+						</div>
+					</section>
+
+					<section id="limits" class="m-section" aria-labelledby="limits-heading">
+						<header class="m-head">
+							<p class="eyebrow">Review priorities</p>
+							<h2 class="m-title" id="limits-heading">What to check first</h2>
+						</header>
+						<div class="m-prose">
+							<p>
+								A fluent-sounding sentence can still carry the wrong detail. Start with the details
+								most likely to change what someone does, especially when a speaker corrects a
+								quantity mid-sentence.
+							</p>
+						</div>
+
+						<figure class="illustration">
+							<figcaption class="illustration__caption">
+								<span class="illustration__badge">Illustration</span>{' '}
+								<span>Authored for this page. Not recorded audio, model output, or test evidence.</span>
+							</figcaption>
+							<div class="illustration__pair">
+								<div class="illustration__phrase">
+									<span class="illustration__label">Spanish source · illustration</span>
+									<blockquote lang="es">
+										<p>No son quince cajas, son cincuenta.</p>
+									</blockquote>
+								</div>
+								<div class="illustration__phrase">
+									<span class="illustration__label">Faithful English meaning</span>
+									<blockquote lang="en">
+										<p>It’s fifty boxes, not fifteen.</p>
+									</blockquote>
+								</div>
+							</div>
+							<p class="illustration__note">
+								<strong>What changes if the correction is lost:</strong> The speaker rejects fifteen
+								and confirms fifty. If the English keeps only the first number (“It’s fifteen
+								boxes”), the quantity changes from fifty to fifteen, and someone ordering or loading
+								boxes would be off by thirty-five.
+							</p>
+						</figure>
+
+						<h3 class="m-subhead">Quick checklist</h3>
+						<ul class="checklist">
+							<li>
+								<strong>Names</strong>
+								<span>People, places, businesses, and products: confirm spelling and who a name refers to.</span>
+							</li>
+							<li>
+								<strong>Amounts</strong>
+								<span>Quantities, prices, and totals: watch for a number corrected later in the sentence.</span>
+							</li>
+							<li>
+								<strong>Dates</strong>
+								<span>Days, months, deadlines, and year references.</span>
+							</li>
+							<li>
+								<strong>Times</strong>
+								<span>Appointment times, time ranges, and a.m./p.m. or 24-hour wording.</span>
+							</li>
+							<li>
+								<strong>Units</strong>
+								<span>Measurements, currencies, and whether a unit or conversion was dropped.</span>
+							</li>
+							<li>
+								<strong>Negation</strong>
+								<span>Words such as no, not, never, and without: dropping one can reverse the instruction.</span>
+							</li>
+						</ul>
+
+						<div class="m-prose m-after-list">
+							<p>
+								When a phrase is uncertain, replay just that part of the original and compare it
+								with the English side by side rather than judging from memory. Ask a fluent Spanish
+								speaker to confirm details that affect health, money, legal matters, travel, or
+								safety. Point them to the exact phrase and say what you think it means so the check
+								is quick and specific.
+							</p>
+							<p>
+								Mixed-language speech and overlapping voices need a slower pass. When a speaker
+								moves between Spanish and English, English words that were actually spoken should
+								stay in English while the Spanish portions are translated. When voices overlap, a
+								name, number, or instruction can be attached to the wrong speaker, so confirm who
+								said what. Accent alone does not predict whether a detail will be caught; compare
+								the doubtful phrase with the original recording.
+							</p>
+						</div>
+					</section>
+
+					<section id="tests" class="m-section" aria-labelledby="tests-heading">
+						<header class="m-head">
+							<p class="eyebrow">Proposed evaluation</p>
+							<h2 class="m-title" id="tests-heading">How translation quality would be tested</h2>
+						</header>
+						<div class="m-prose">
+							<p>
+								Accuracy is not the same as sounding natural. A useful test asks whether the English
+								preserves the meaning of the Spanish and supports the same decision. The checks
+								described here are proposed, not completed; live translation is not enabled in this
+								preview.
+							</p>
+							<p>A review would sort differences into three groups:</p>
+						</div>
+
+						<div class="table-wrap">
+							<table class="compare-table">
+								<caption class="sr-only">Three kinds of difference reviewers would look for</caption>
+								<thead>
+									<tr>
+										<th scope="col">Difference</th>
+										<th scope="col">How it is judged</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<th scope="row">Equivalent wording</th>
+										<td>
+											The same meaning in different English words. Acceptable when names, numbers,
+											negation, and intent stay intact.
+										</td>
+									</tr>
+									<tr>
+										<th scope="row">Omitted information</th>
+										<td>
+											A detail from the Spanish is missing in the English, even though the
+											remaining text reads smoothly. Omission counts against quality.
+										</td>
+									</tr>
+									<tr>
+										<th scope="row">Meaning-changing error</th>
+										<td>
+											A different name, amount, date, time, or unit, a dropped negation, or a
+											statement attributed to the wrong speaker. This is the most serious group
+											because it can change what someone does.
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<h3 class="m-subhead">Planned checks</h3>
+						<ul class="planned-list">
+							<li>
+								<strong>Permissioned clips.</strong> Audio shared with clear permission for testing,
+								with personal details removed.
+							</li>
+							<li>
+								<strong>Different regional varieties.</strong> Spanish from a range of regions, judged
+								on meaning rather than familiarity of accent.
+							</li>
+							<li>
+								<strong>Quiet and noisy speech.</strong> Clean clips compared with recordings that
+								include realistic background sound.
+							</li>
+							<li>
+								<strong>Mixed-language messages.</strong> Messages where speakers move between Spanish
+								and English, checking that already-spoken English stays intact.
+							</li>
+							<li>
+								<strong>Bilingual review.</strong> Fluent Spanish–English reviewers compare the
+								original recording, the English text, and the intended action.
+							</li>
+						</ul>
+
+						<div class="m-prose m-after-list">
+							<p>
+								These checks would look for meaning-changing errors rather than polished phrasing.
+								Until they are completed, no accuracy score or benchmark is claimed for this site.
+							</p>
+						</div>
+					</section>
+
+					<section id="changes" class="m-section" aria-labelledby="changes-heading">
+						<header class="m-head">
+							<p class="eyebrow">Corrections</p>
+							<h2 class="m-title" id="changes-heading">Corrections and updates</h2>
+						</header>
+						<div class="m-prose">
+							<p>
+								A useful correction identifies a short, specific passage rather than a whole
+								recording. It helps to note the approximate Spanish phrase, the English text that
+								appeared, and the meaning that was intended. The About page explains the site’s{' '}
+								<a href="/about/#editorial">editorial approach to examples and accuracy claims</a>.
+							</p>
+							<p>
+								Redact names, phone numbers, account numbers, addresses, and anything else you do not
+								need to share. Details such as a corrected number, overlapping speakers, or a word
+								that was already English help explain why the translation went wrong.
+							</p>
+							<p>
+								This preview does not collect corrections or provide a verified correction channel.
+								No contact form or submission route is offered here, and no publication dates,
+								citations, or endorsements are claimed for this page. You can{' '}
+								<a href="/contact/#report">copy the issue report template</a> on the Contact page
+								to prepare a note for your own records; nothing from the note is sent.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="methodology" />
+	</div>
+</Layout>
+
+<style>
+	.methodology-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.methodology-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.methodology-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.methodology-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.methodology-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.methodology-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.methodology-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.methodology-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 2.4vw, 24px) clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.m-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.m-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.m-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.m-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.m-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.m-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.m-prose p + p {
+		margin-top: 14px;
+	}
+
+	.m-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.m-subhead {
+		width: 100%;
+		margin: clamp(24px, 3vw, 32px) 0 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem);
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.illustration {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 3vw, 32px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.illustration__caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 10px;
+		font-size: 0.8125rem;
+		font-weight: 400;
+		line-height: 1.5;
+		letter-spacing: 0;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.illustration__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 11px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.illustration__pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: clamp(16px, 2vw, 20px);
+	}
+
+	.illustration__phrase {
+		min-width: 0;
+		padding: clamp(16px, 2.2vw, 24px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+	}
+
+	.illustration__label {
+		display: block;
+		margin-bottom: 10px;
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.illustration blockquote p {
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-wrap: pretty;
+	}
+
+	.illustration__note {
+		max-width: 70ch;
+		margin-top: clamp(16px, 2vw, 18px);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.illustration__note strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.checklist {
+		width: 100%;
+		margin: clamp(12px, 1.6vw, 16px) 0 0;
+		padding: 4px clamp(16px, 3vw, 32px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-subtle);
+		list-style: none;
+	}
+
+	.checklist li {
+		display: grid;
+		grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+		gap: 4px 20px;
+		padding: 14px 0;
+		border-bottom: 1px solid var(--color-silver);
+	}
+
+	.checklist li:last-child {
+		border-bottom: 0;
+	}
+
+	.checklist strong {
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.55;
+		color: var(--color-ink);
+	}
+
+	.checklist span {
+		min-width: 0;
+		font-size: 1rem;
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.m-after-list {
+		margin-top: clamp(18px, 2.5vw, 24px);
+	}
+
+	.table-wrap {
+		width: 100%;
+		max-width: 100%;
+		margin: clamp(16px, 2vw, 20px) 0 0;
+		overflow-x: auto;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.compare-table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+		font-family: var(--font-ui);
+		font-size: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+	}
+
+	.compare-table thead th {
+		padding: 14px clamp(14px, 2vw, 24px);
+		border-bottom: 1px solid var(--color-silver);
+		background: var(--color-paper);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.05em;
+		text-align: left;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.compare-table tbody th,
+	.compare-table tbody td {
+		padding: 14px clamp(14px, 2vw, 24px);
+		border-bottom: 1px solid var(--color-silver);
+		text-align: left;
+		vertical-align: top;
+		overflow-wrap: break-word;
+	}
+
+	.compare-table tbody tr:last-child th,
+	.compare-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.compare-table tbody th {
+		width: 34%;
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.planned-list {
+		display: grid;
+		gap: 10px;
+		width: 100%;
+		margin: clamp(12px, 1.6vw, 16px) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.planned-list li {
+		position: relative;
+		max-width: 72ch;
+		padding-left: 20px;
+		font-size: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
+		line-height: 1.65;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.planned-list li::before {
+		content: '';
+		position: absolute;
+		top: 0.62em;
+		left: 0;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--color-ink);
+	}
+
+	.planned-list strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 620px) {
+		.illustration__pair {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.scope-note {
+			padding: 18px;
+		}
+
+		.illustration {
+			padding: 16px;
+		}
+
+		.illustration__phrase {
+			padding: 16px;
+		}
+
+		.checklist li {
+			grid-template-columns: 1fr;
+			gap: 2px;
+			padding: 12px 0;
+		}
+
+		.compare-table {
+			font-size: 0.875rem;
+		}
+
+		.compare-table thead th {
+			padding: 12px;
+			font-size: 0.6875rem;
+		}
+
+		.compare-table tbody th,
+		.compare-table tbody td {
+			padding: 12px;
+		}
+
+		.compare-table tbody th {
+			width: 38%;
+		}
+	}
+</style>

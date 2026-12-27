@@ -1,11 +1,1380 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import TranslatorTool from '../components/TranslatorTool.astro';
+import ExampleSection from '../components/ExampleSection.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const uploadWave = [18, 34, 52, 28, 44, 60, 36, 22, 48, 64, 40, 26, 54, 32, 20, 46, 58, 30, 42, 24];
+const recordWave = [12, 28, 46, 62, 38, 54, 70, 44, 30, 58, 48, 26, 60, 40, 22, 50, 34, 64, 28, 16];
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+const localStatus =
+	liveAudioProfile === 'live'
+		? 'Local replay; opt-in translation below'
+		: liveAudioProfile === 'test'
+			? 'Local replay; synthetic audio-result test below'
+			: 'Local selection and replay — translation off';
+const previewNoticeText =
+	liveAudioProfile === 'live'
+		? 'Local live test — sends audio to Groq on request'
+		: liveAudioProfile === 'test'
+			? 'Local synthetic test — no Groq request'
+			: 'Local preview — translation is off';
 ---
 
 <Layout>
-	<Welcome />
+	<a class="skip-link" href="#main">Skip to translator</a>
+
+	<SiteHeader isHome={true} currentPage="home" />
+
+	<main id="main" tabindex="-1">
+		<section class="hero" aria-labelledby="page-title">
+			<div class="wrap hero-inner">
+				<div class="preview-banner" role="note">
+					<span class="preview-banner__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" focusable="false">
+							<path d="M12 5v14M5 12h14"></path>
+						</svg>
+					</span>
+					<span class="preview-banner__text preview-badge">{previewNoticeText}</span>
+					<a href="#results" class="preview-banner__link" id="try-example">
+						See the example <span aria-hidden="true">→</span>
+					</a>
+				</div>
+				<h1 id="page-title" class="hero-title">Spanish to English Audio Translator</h1>
+				<p class="hero-lede">
+					{liveAudioProfile === 'live' ? (
+						<>
+							Choose or record a short Spanish clip, then replay it here. In this opt-in live test,{' '}
+							<strong>Translate to English</strong> sends the clip to Groq for English text only; nothing is
+							sent automatically.
+						</>
+					) : liveAudioProfile === 'test' ? (
+						<>
+							Choose or record a short Spanish clip, then replay it here. In this opt-in test,{' '}
+							<strong>Run synthetic audio test</strong> uploads the clip for a fixed sample; it does not call
+							Groq.
+						</>
+					) : (
+						<>
+							Choose or record a short Spanish clip, then replay the original in your browser. Translation is
+							not enabled yet.
+						</>
+					)}
+				</p>
+
+				<div class="hero-stage">
+					<TranslatorTool />
+
+					<figure
+						class="bilingual-notes"
+						aria-label="Bilingual example: a Spanish greeting and its English translation"
+					>
+						<div class="bilingual-note bilingual-note--source">
+							<span class="bilingual-note__label">Spanish</span>
+							<p class="bilingual-note__text" lang="es">Hola, ¿cómo estás?</p>
+							<svg
+								class="bilingual-note__motif bilingual-note__motif--wave"
+								viewBox="0 0 72 22"
+								fill="none"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<rect x="1" y="7" width="4" height="8" rx="2" fill="#0e95ee"></rect>
+								<rect x="9" y="4" width="4" height="14" rx="2" fill="#27c9f5"></rect>
+								<rect x="17" y="1" width="4" height="20" rx="2" fill="#0e95ee"></rect>
+								<rect x="25" y="6" width="4" height="10" rx="2" fill="#27c9f5"></rect>
+								<rect x="33" y="3" width="4" height="16" rx="2" fill="#0e95ee"></rect>
+								<rect x="41" y="8" width="4" height="6" rx="2" fill="#27c9f5"></rect>
+								<rect x="49" y="5" width="4" height="12" rx="2" fill="#0e95ee"></rect>
+								<rect x="57" y="2" width="4" height="18" rx="2" fill="#27c9f5"></rect>
+								<rect x="65" y="7" width="4" height="8" rx="2" fill="#0e95ee"></rect>
+							</svg>
+						</div>
+
+						<div class="bilingual-note bilingual-note--target">
+							<span class="bilingual-note__label">English</span>
+							<p class="bilingual-note__text" lang="en">Hello, how are you?</p>
+							<svg
+								class="bilingual-note__motif bilingual-note__motif--bubble"
+								viewBox="0 0 42 30"
+								fill="none"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<defs>
+									<linearGradient
+										id="bilingual-bubble-gradient"
+										x1="4"
+										y1="4"
+										x2="38"
+										y2="28"
+										gradientUnits="userSpaceOnUse"
+									>
+										<stop stop-color="#10b981"></stop>
+										<stop offset="1" stop-color="#27c9f5"></stop>
+									</linearGradient>
+								</defs>
+								<path
+									d="M9 4h24a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H19l-7 5v-5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"
+									stroke="url(#bilingual-bubble-gradient)"
+									stroke-width="2"
+									stroke-linejoin="round"></path>
+								<path
+									d="M11 11h14M11 16h9"
+									stroke="url(#bilingual-bubble-gradient)"
+									stroke-width="2"
+									stroke-linecap="round"></path>
+							</svg>
+						</div>
+					</figure>
+				</div>
+			</div>
+		</section>
+
+		<ExampleSection />
+
+		<section id="how" class="section how-section" aria-labelledby="how-heading">
+			<div class="wrap">
+				<div class="panel-width">
+					<header class="section-head">
+					<p class="eyebrow">How it works</p>
+					<h2 class="section-title" id="how-heading">How to translate Spanish audio to English</h2>
+					<p class="section-lede">
+						The goal is readable English text made from Spanish speech, whether the audio
+						comes from a saved file or a short recording. {liveAudioProfile === 'live' ? (
+							<>
+								In this opt-in profile, original playback stays in your browser while{' '}
+								<strong>Translate audio</strong> explicitly converts and submits one clip for English text
+								through the local backend and Groq; no generated English playback is produced.
+							</>
+						) : liveAudioProfile === 'test' ? (
+							<>
+								In this opt-in test profile, original playback stays in your browser while{' '}
+								<strong>Translate audio</strong> explicitly converts and submits one clip to the local
+								backend for a fixed synthetic result; no Groq request or generated English playback is
+								made.
+							</>
+						) : (
+							<>
+								In this preview you can choose or record audio and replay the original; translation and
+								generated English playback stay off. The fixed example above is the only translation
+								illustration; an optional local demo build can show a fixed server sample, not a
+								translation of your audio.
+							</>
+						)}
+					</p>
+				</header>
+
+				<div class="how-grid">
+					<article class="info-card">
+						<div class="card-top">
+							<span class="icon-tile icon-tile--ocean" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+									<path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+									<path d="M9 13v3m3-5v7m3-4v2"></path>
+								</svg>
+							</span>
+							<span class="card-status card-status--live">{localStatus}</span>
+						</div>
+						<h3 class="card-title">Translate a saved Spanish audio file</h3>
+						<p class="card-text">
+							A saved recording is already stored on your device, so translating it does not
+							mean recording new speech. It could be a voicemail saved from your phone or a
+							voice note saved from a chat, for example. For the phone route, see{' '}
+							<a href="/guides/translate-spanish-voicemail/">how to translate a Spanish voicemail</a>;
+							for a note from a chat, see{' '}
+							<a href="/guides/translate-spanish-voice-messages/">how to translate a Spanish voice note</a>.
+						</p>
+						<p class="card-text">
+							In a working file-based translator, you would choose that audio file and read the
+							English meaning as text. In this preview, you can choose one audio file and replay
+							the original on this device. {liveAudioEnabled ? 'The clip is not sent until you explicitly submit it in the audio translation section below.' : 'It is not uploaded or translated.'}
+						</p>
+
+						<div class="card-visual" aria-hidden="true">
+							<div class="mock">
+								<div class="mock-head">
+									<span class="mock-file-icon">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+											<path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+										</svg>
+									</span>
+									<span class="mock-name">voicemail.m4a</span>
+									<span class="mock-meta">0:14</span>
+								</div>
+								<div class="mock-wave">
+									{uploadWave.map((h) => <span style={`--h:${h}%`}></span>)}
+								</div>
+								<div class="mock-foot">
+									<span class="mock-chip">Spanish audio</span>
+									<span class="mock-arrow">→</span>
+									<span class="mock-chip mock-chip--ink">English text</span>
+									<span class="mock-badge">Example output</span>
+								</div>
+							</div>
+						</div>
+					</article>
+
+					<article class="info-card">
+						<div class="card-top">
+							<span class="icon-tile icon-tile--rose" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+									<rect x="9" y="3" width="6" height="11" rx="3"></rect>
+									<path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"></path>
+								</svg>
+							</span>
+							<span class="card-status card-status--live">{liveAudioEnabled ? 'Local replay; explicit audio translation below' : 'Local recording and replay — translation off'}</span>
+						</div>
+						<h3 class="card-title">Translate spoken Spanish</h3>
+						<p class="card-text">
+							Recording a short phrase means capturing one piece of speech: you can speak or
+							play it near the microphone, stop, and replay the original here. In a working
+							translator, you would submit that clip for translation; {liveAudioEnabled ? 'in this opt-in profile you can explicitly convert and submit it below, but nothing is sent automatically.' : 'this preview does not translate it.'}
+						</p>
+						<p class="card-text">
+							Continuous live speech is different: it would keep processing as someone talks,
+							rather than taking one short clip. This preview records only after you press{' '}
+							<span class="nowrap">Start recording</span>, stops automatically at 60 seconds,
+							and does not listen in the background. An unfinished take is discarded if you
+							leave Record voice or hide the page.
+						</p>
+
+						<div class="card-visual" aria-hidden="true">
+							<div class="mock">
+								<div class="mock-head">
+									<span class="mock-file-icon mock-file-icon--rose">
+										<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+											<rect x="9" y="3" width="6" height="11" rx="3"></rect>
+											<path d="M5 11a7 7 0 0 0 14 0h-1.8a5.2 5.2 0 0 1-10.4 0H5ZM11 18h2v3h-2zM8 20h8v1.6H8z"></path>
+										</svg>
+									</span>
+									<span class="mock-name">Recording</span>
+									<span class="mock-meta mock-meta--live"><i></i> 00:04</span>
+								</div>
+								<div class="mock-wave mock-wave--rose">
+									{recordWave.map((h) => <span style={`--h:${h}%`}></span>)}
+								</div>
+								<div class="mock-foot">
+									<span class="mock-chip">Spanish voice</span>
+									<span class="mock-arrow">→</span>
+									<span class="mock-chip mock-chip--ink">Stop &amp; replay</span>
+									<span class="mock-badge">Local flow</span>
+								</div>
+							</div>
+						</div>
+					</article>
+				</div>
+
+				<article class="info-card output-card">
+					<div class="output-card__head">
+						<span class="icon-tile icon-tile--amber" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+								<path d="M4 6h16M4 11h10M4 16h7"></path>
+								<path d="M17 13v5m3-8v11"></path>
+							</svg>
+						</span>
+						<div>
+							<span class="card-status card-status--live">{liveAudioEnabled ? 'Available now: original replay, opt-in audio result text and fixed sample' : 'Available now: original audio replay and fixed sample text'}</span>
+							<h3 class="card-title">English text, playback and audio downloads</h3>
+						</div>
+					</div>
+
+					<dl class="output-list">
+						<div class="output-item">
+							<dt>English text</dt>
+							<dd>
+								Translating Spanish audio into English text gives you written words you can
+								read and copy. The fixed example shows that text output; {liveAudioEnabled ? 'audio you choose or record is translated only if you explicitly submit it in the opt-in audio section below.' : 'audio you choose or record in this preview is not translated.'}
+							</dd>
+						</div>
+						<div class="output-item">
+							<dt>Original replay vs. synthetic playback</dt>
+							<dd>
+								Replaying the original plays your Spanish clip again. In this preview you can
+								replay audio you choose or record on your device before removing or replacing
+								it. Synthetic playback would be a generated voice reading the English
+								translation aloud; it is not generated here, and original replay is not a
+								translation.
+							</dd>
+						</div>
+						<div class="output-item">
+							<dt>Text vs. a downloadable English recording</dt>
+							<dd>
+								A downloadable English recording would be audio you can save and replay, such
+								as an MP3 export or a dub over the original voices. It is separate from the
+								written English text in the fixed example. This preview lets you copy fixed
+								sample text only; it does not generate or export English audio.
+							</dd>
+						</div>
+					</dl>
+				</article>
+				</div>
+			</div>
+		</section>
+
+		<section class="section check-section" aria-labelledby="check-heading">
+			<div class="wrap">
+				<div class="check-card panel-width">
+					<div class="check-copy">
+						<p class="eyebrow">Before you rely on it</p>
+						<h2 class="section-title" id="check-heading">What to check in a translation</h2>
+					</div>
+					<div class="check-body">
+						<p>
+							Names, numbers, dates, times, and negation are the details most likely to change the
+							meaning. A dropped <span lang="es"><em>no</em></span>, a switched time, or a misheard
+							name can send the wrong instruction.
+						</p>
+						<p>
+							Regional accents, fast speech, and overlapping speakers make those details harder to
+							catch. When a detail affects health, money, legal matters, or safety, ask a fluent
+							speaker to compare the English with the original audio before acting on it.
+						</p>
+						<p>
+							For a practical checklist covering names, numbers, negation, and mixed speech, see{' '}
+							<a href="/methodology/#limits">how to check a translation</a>.
+						</p>
+						<ul class="check-tags" aria-label="Details to verify">
+							<li>Names</li>
+							<li>Numbers</li>
+							<li>Dates &amp; times</li>
+							<li>Negation</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="questions" class="section questions-section" aria-labelledby="questions-heading">
+			<div class="wrap">
+				<div class="panel-width">
+					<header class="section-head">
+						<p class="eyebrow">Good to know</p>
+						<h2 class="section-title" id="questions-heading">
+							Questions about Spanish audio translation
+						</h2>
+					</header>
+
+					<div class="faq-card">
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">Do I need a microphone to translate a saved Spanish audio file?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								A saved file already contains the speech, so you don’t need to record it
+								again. This preview can replay a saved file you choose without microphone
+								permission, but it does not translate that file yet.
+							</p>
+						</div>
+					</details>
+
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">Can I translate a WhatsApp voice message into English?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								This preview can’t open WhatsApp messages. If your phone lets you save or share
+								the voice note as an audio file, you can choose that file here to replay the
+								original, but it is not translated. A written transcript in Spanish is
+								different from an English translation.
+							</p>
+						</div>
+					</details>
+
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">What if a recording mixes Spanish and English?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								Mixed speech should keep the English words that were actually spoken and
+								translate only the Spanish parts. A word-for-word pass can misread a name or
+								miss where the speaker switched languages, so compare mixed-language clips
+								against the original with extra care. This preview does not translate your
+								clip, and the fixed example here is Spanish only, so it cannot show that
+								behavior.
+							</p>
+						</div>
+					</details>
+
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">Does the translation include a Spanish transcript?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								No. A Spanish transcript would be a written copy of what was said in Spanish,
+								while the English meaning is the translation. They are separate outputs. The
+								example on this page gives only the English meaning, and this preview does not
+								transcribe audio you choose or record.
+							</p>
+						</div>
+					</details>
+
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">Can I download the English translation as an MP3?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								The fixed example lets you copy the English text; it doesn’t generate an
+								English audio file. You can <a href="/#results">view the English example</a> to
+								read or copy that text.
+							</p>
+						</div>
+					</details>
+
+					<details class="faq-item">
+						<summary>
+							<h3 class="faq-question">How accurate is Spanish-to-English audio translation?</h3>
+							<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</summary>
+						<div class="faq-answer">
+							<p>
+								We haven’t measured accuracy on audio you choose or record. The example is a
+								fixed sentence pair, not a performance score. When checking a translation,
+								pay
+								particular attention to names, numbers, and words that change the meaning,
+								such as <span lang="es"><em>no</em></span>. Use our
+								<a href="/methodology/#limits">checklist for reviewing a translation</a> to
+								compare carefully.
+							</p>
+						</div>
+					</details>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<SiteFooter isHome={true} currentPage="home" />
+
+	<script>
+		import { initLocalAudio } from '../scripts/localAudio';
+		import { initLiveAudioTranslation } from '../scripts/liveAudioTranslationController';
+
+		const MODES = ['upload', 'record'];
+
+		function updateViewportWidth() {
+			document.documentElement.style.setProperty(
+				'--viewport-width',
+				`${document.documentElement.clientWidth}px`,
+			);
+		}
+
+		updateViewportWidth();
+		window.addEventListener('resize', updateViewportWidth);
+
+		const modeRadios = {
+			upload: document.getElementById('mode-upload'),
+			record: document.getElementById('mode-record'),
+		};
+		const panels = {
+			upload: document.getElementById('upload'),
+			record: document.getElementById('record'),
+		};
+		const exampleSection = document.getElementById('example-details');
+		const exampleHeading = document.getElementById('example-heading');
+		const trigger = document.getElementById('try-example');
+		const copyBtn = document.getElementById('copy-example');
+		const copyLabel = document.getElementById('copy-example-label');
+		const resetBtn = document.getElementById('reset-preview');
+		const englishEl = document.getElementById('example-english');
+		const statusEl = document.getElementById('demo-status');
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let currentMode = null;
+		let copyResetTimer = 0;
+		let handlingPopstate = false;
+		let localAudio: ReturnType<typeof initLocalAudio> | null = null;
+
+		const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
+
+		function setStatus(message, tone = 'info') {
+			if (!statusEl) return;
+			statusEl.textContent = message;
+			if (tone === 'error') {
+				statusEl.dataset.tone = 'error';
+			} else {
+				delete statusEl.dataset.tone;
+			}
+		}
+
+		function setMode(mode) {
+			const next = MODES.includes(mode) ? mode : 'upload';
+			const changed = currentMode !== next;
+			MODES.forEach((name) => {
+				const radio = modeRadios[name];
+				const panel = panels[name];
+				if (radio) radio.checked = name === next;
+				if (panel) panel.hidden = name !== next;
+			});
+			currentMode = next;
+			if (changed) localAudio?.modeChanged(next);
+		}
+
+		function resetCopyButton() {
+			window.clearTimeout(copyResetTimer);
+			if (copyLabel) copyLabel.textContent = 'Copy English text';
+		}
+
+		function showExample({ updateHash = true, focus = true, announce = true } = {}) {
+			if (!exampleSection) return;
+
+			if (updateHash && window.location.hash !== '#results') {
+				history.pushState({ example: true }, '', '#results');
+			}
+
+			if (focus) {
+				if (exampleHeading) exampleHeading.focus({ preventScroll: true });
+				exampleSection.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+			}
+
+			if (announce) {
+				setStatus('Example ready. The English meaning is ready to read or copy.');
+			}
+		}
+
+		function syncFromLocation({ initial = false, traversal = false } = {}) {
+			const hash = window.location.hash;
+			const modeKey = hash === '#upload' || hash === '#record' ? hash.slice(1) : null;
+
+			if (modeKey) {
+				const panel = panels[modeKey];
+				const changed = currentMode !== modeKey || (panel ? panel.hidden : false);
+				setMode(modeKey);
+				if ((changed || initial) && panel) {
+					window.requestAnimationFrame(() => {
+						panel.scrollIntoView({
+							behavior: initial ? 'auto' : scrollBehavior(),
+							block: 'start',
+						});
+					});
+				}
+				return;
+			}
+
+			if (traversal && (hash === '' || hash === '#')) {
+				setMode('upload');
+			}
+		}
+
+		localAudio = initLocalAudio({
+			isRecordMode: () => currentMode === 'record',
+		});
+		initLiveAudioTranslation(localAudio);
+		setMode('upload');
+		syncFromLocation({ initial: true, traversal: false });
+
+		Object.values(modeRadios).forEach((radio) => {
+			if (!radio) return;
+			radio.addEventListener('change', () => {
+				if (!radio.checked) return;
+				setMode(radio.value);
+				if (window.location.hash !== `#${radio.value}`) {
+					history.pushState({ mode: radio.value }, '', `#${radio.value}`);
+				}
+			});
+		});
+
+		if (trigger) {
+			trigger.addEventListener('click', (event) => {
+				event.preventDefault();
+				showExample({ updateHash: true, focus: true, announce: true });
+			});
+		}
+
+		if (copyBtn) {
+			copyBtn.addEventListener('click', async () => {
+				if (!englishEl) return;
+				const text = englishEl.textContent ? englishEl.textContent.trim() : '';
+				if (!text) return;
+
+				try {
+					if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+						throw new Error('Clipboard API unavailable');
+					}
+					await navigator.clipboard.writeText(text);
+					if (copyLabel) copyLabel.textContent = 'Copied';
+					window.clearTimeout(copyResetTimer);
+					copyResetTimer = window.setTimeout(() => {
+						if (copyLabel) copyLabel.textContent = 'Copy English text';
+					}, 2400);
+					setStatus('English example copied to the clipboard.');
+				} catch (error) {
+					resetCopyButton();
+					try {
+						const range = document.createRange();
+						range.selectNodeContents(englishEl);
+						const selection = window.getSelection();
+						if (selection) {
+							selection.removeAllRanges();
+							selection.addRange(range);
+						}
+					} catch (selectionError) {
+						/* Selection is a convenience; the text remains selectable. */
+					}
+					setStatus(
+						'Couldn’t copy automatically. The English text is selected; use your device’s Copy command or Ctrl+C.',
+						'error',
+					);
+				}
+			});
+		}
+
+		if (resetBtn) {
+			resetBtn.addEventListener('click', () => {
+				setMode('upload');
+				resetCopyButton();
+				if (window.location.hash) {
+					history.replaceState(null, '', window.location.pathname + window.location.search);
+				}
+				setStatus(
+					'Example reset. Choose audio is selected; your local audio is unchanged.',
+				);
+				if (trigger) {
+					trigger.focus({ preventScroll: true });
+					window.requestAnimationFrame(() => {
+						trigger.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+					});
+				}
+			});
+		}
+
+		window.addEventListener('popstate', () => {
+			handlingPopstate = true;
+			syncFromLocation({ traversal: true });
+			window.setTimeout(() => {
+				handlingPopstate = false;
+			}, 0);
+		});
+
+		window.addEventListener('hashchange', () => {
+			if (handlingPopstate) return;
+			syncFromLocation({ traversal: false });
+		});
+	</script>
 </Layout>
+
+<style>
+	.hero {
+		position: relative;
+		isolation: isolate;
+		padding-block: clamp(16px, 2.4vw, 28px) clamp(28px, 4vw, 48px);
+	}
+
+	.hero::before {
+		content: '';
+		position: absolute;
+		top: 54%;
+		left: 50%;
+		z-index: -1;
+		width: min(86%, 900px);
+		height: 420px;
+		border-radius: 50%;
+		background: radial-gradient(
+			closest-side,
+			rgba(150, 255, 238, 0.3),
+			rgba(24, 192, 233, 0.08) 58%,
+			transparent 100%
+		);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+	}
+
+	.hero-inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 0;
+	}
+
+	.preview-banner {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		max-width: 100%;
+		margin-bottom: clamp(12px, 1.8vw, 18px);
+		padding: 3px 10px 3px 6px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--color-graphite);
+	}
+
+	.preview-banner__icon {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: var(--color-blue);
+		color: var(--color-white);
+		flex: none;
+	}
+
+	.preview-banner__icon svg {
+		width: 15px;
+		height: 15px;
+	}
+
+	.preview-banner__text {
+		min-width: 0;
+	}
+
+	.preview-banner__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 44px;
+		padding: 0 4px;
+		border-radius: 6px;
+		color: var(--color-blue-ink);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.preview-banner__link:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 3px;
+	}
+
+	.hero-stage {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		min-width: 0;
+	}
+
+	.hero-stage > :global(.tool-stage) {
+		min-width: 0;
+	}
+
+	.bilingual-notes {
+		display: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.bilingual-note {
+		position: relative;
+		width: 180px;
+		min-width: 0;
+		padding: 14px 14px 15px;
+		border: 1px solid var(--color-silver);
+		border-radius: 20px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.bilingual-note::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 13px;
+		height: 13px;
+		background: var(--color-white);
+		transform: translateY(-50%) rotate(45deg);
+	}
+
+	.bilingual-note--source::after {
+		right: -7px;
+		border-top: 1px solid var(--color-silver);
+		border-right: 1px solid var(--color-silver);
+	}
+
+	.bilingual-note--target::after {
+		left: -7px;
+		border-bottom: 1px solid var(--color-silver);
+		border-left: 1px solid var(--color-silver);
+	}
+
+	.bilingual-note__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.6875rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-graphite);
+	}
+
+	.bilingual-note__label::before {
+		content: '';
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: linear-gradient(145deg, #0e95ee, #27c9f5);
+		flex: none;
+	}
+
+	.bilingual-note--target .bilingual-note__label::before {
+		background: linear-gradient(145deg, #10b981, #27c9f5);
+	}
+
+	.bilingual-note__text {
+		margin: 8px 0 12px;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-wrap: pretty;
+	}
+
+	.bilingual-note__motif {
+		display: block;
+		width: auto;
+		height: 22px;
+	}
+
+	.bilingual-note__motif--wave {
+		width: 72px;
+	}
+
+	.bilingual-note__motif--bubble {
+		width: 34px;
+		height: 24px;
+		margin-top: -2px;
+	}
+
+	.hero-title {
+		width: 100%;
+		max-width: 1120px;
+		margin: 0 auto;
+		font-family: var(--font-ui);
+		font-size: clamp(2.25rem, 0.85rem + 6.3vw, 5.5rem);
+		font-weight: 900;
+		line-height: 1.03;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	.hero-lede {
+		width: 100%;
+		max-width: 84ch;
+		margin: clamp(14px, 2vw, 20px) auto 0;
+		font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+		line-height: 1.58;
+		color: var(--color-graphite);
+		text-align: center;
+		text-wrap: pretty;
+	}
+
+	.how-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: stretch;
+		gap: clamp(16px, 2vw, 24px);
+	}
+
+	.info-card {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: clamp(20px, 3vw, 36px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.card-top {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 16px;
+	}
+
+	.card-status {
+		max-width: 100%;
+	}
+
+	.card-title {
+		margin: 0 0 12px;
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-wrap: balance;
+	}
+
+	.card-text {
+		font-size: var(--text-body);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.icon-tile {
+		display: grid;
+		place-items: center;
+		width: 42px;
+		height: 42px;
+		border-radius: 12px;
+		color: var(--color-white);
+		box-shadow: var(--shadow-icon);
+		flex: none;
+	}
+
+	.icon-tile svg {
+		width: 21px;
+		height: 21px;
+	}
+
+	.icon-tile--ocean {
+		background: linear-gradient(145deg, #0e95ee, #27c9f5);
+	}
+
+	.icon-tile--rose {
+		background: linear-gradient(145deg, #ff5f7e, #ff9a5c);
+	}
+
+	.icon-tile--amber {
+		background: linear-gradient(145deg, #f59e0b, #fbbf24);
+	}
+
+	.card-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 11px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		color: var(--color-graphite);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	.card-status::before {
+		content: '';
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--color-ash);
+		flex: none;
+	}
+
+	.card-status--live {
+		background: var(--color-white);
+		color: var(--color-ink);
+	}
+
+	.card-status--live::before {
+		background: var(--color-blue);
+	}
+
+	.card-text + .card-text {
+		margin-top: 12px;
+	}
+
+	.card-visual {
+		margin-top: auto;
+		padding-top: 24px;
+	}
+
+	.mock {
+		padding: 16px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+	}
+
+	.mock-head {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		padding: 10px 12px;
+		border: 1px solid var(--color-silver);
+		border-radius: 12px;
+		background: var(--color-white);
+		font-size: 0.8125rem;
+		line-height: 1.3;
+	}
+
+	.mock-file-icon {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 7px;
+		background: linear-gradient(145deg, #0e95ee, #27c9f5);
+		color: var(--color-white);
+		flex: none;
+	}
+
+	.mock-file-icon--rose {
+		background: linear-gradient(145deg, #ff5f7e, #ff9a5c);
+	}
+
+	.mock-file-icon svg {
+		width: 13px;
+		height: 13px;
+	}
+
+	.mock-name {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.mock-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		margin-left: auto;
+		color: var(--color-smoke);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.mock-meta--live {
+		color: var(--color-graphite);
+	}
+
+	.mock-meta--live i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #ff5f7e;
+	}
+
+	.mock-wave {
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		height: 72px;
+		padding: 10px 4px;
+	}
+
+	.mock-wave span {
+		flex: 1;
+		height: var(--h);
+		min-height: 4px;
+		border-radius: var(--radius-pill);
+		background: linear-gradient(180deg, #0e95ee, #27c9f5);
+		opacity: 0.85;
+	}
+
+	.mock-wave--rose span {
+		background: linear-gradient(180deg, #ff5f7e, #ff9a5c);
+	}
+
+	.mock-foot {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding-top: 4px;
+	}
+
+	.mock-chip {
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 10px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-white);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--color-graphite);
+	}
+
+	.mock-chip--ink {
+		border-color: var(--color-ink);
+		background: var(--color-ink);
+		color: var(--color-white);
+	}
+
+	.mock-arrow {
+		color: var(--color-smoke);
+		font-size: 0.875rem;
+		line-height: 1;
+	}
+
+	.mock-badge {
+		margin-left: auto;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--color-smoke);
+	}
+
+	.output-card {
+		margin-top: clamp(16px, 2vw, 24px);
+	}
+
+	.output-card__head {
+		display: flex;
+		align-items: flex-start;
+		gap: 14px;
+		margin-bottom: clamp(18px, 2.4vw, 24px);
+	}
+
+	.output-card__head .card-title {
+		margin: 10px 0 0;
+	}
+
+	.output-list {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(12px, 1.6vw, 16px);
+		margin: 0;
+	}
+
+	.output-item {
+		min-width: 0;
+		padding: clamp(16px, 2vw, 24px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+	}
+
+	.output-item dt {
+		margin-bottom: 10px;
+		font-size: var(--text-subheading);
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+	}
+
+	.output-item dd {
+		font-size: 0.9375rem;
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.check-card {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: clamp(24px, 4vw, 40px);
+		padding: clamp(20px, 3vw, 36px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.check-copy {
+		min-width: 0;
+	}
+
+	.check-copy .eyebrow {
+		margin-bottom: 12px;
+	}
+
+	.check-copy .section-title {
+		font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+		text-wrap: balance;
+	}
+
+	.check-body {
+		min-width: 0;
+	}
+
+	.check-body p {
+		max-width: 68ch;
+		font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+		line-height: 1.65;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.check-body p + p {
+		margin-top: 14px;
+	}
+
+	.check-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 24px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.check-tags li {
+		padding: 8px 14px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--color-graphite);
+	}
+
+	.faq-card {
+		overflow: hidden;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+	}
+
+	.faq-item + .faq-item {
+		border-top: 1px solid var(--color-silver);
+	}
+
+	.faq-item summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: clamp(18px, 2.6vw, 28px);
+		cursor: pointer;
+		list-style: none;
+		transition: background-color 0.18s ease;
+	}
+
+	.faq-item summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-item summary:hover {
+		background: var(--color-paper);
+	}
+
+	.faq-item summary:focus-visible {
+		outline-offset: -4px;
+	}
+
+	.faq-question {
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: var(--text-subheading);
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+	}
+
+	.faq-chevron {
+		width: 20px;
+		height: 20px;
+		flex: none;
+		color: var(--color-graphite);
+		transition: transform 0.18s ease;
+	}
+
+	.faq-item[open] .faq-chevron {
+		transform: rotate(180deg);
+	}
+
+	.faq-answer {
+		padding: 0 clamp(18px, 2.6vw, 28px) clamp(18px, 2.6vw, 28px);
+	}
+
+	.faq-answer p {
+		max-width: 68ch;
+		font-size: var(--text-body);
+		line-height: 1.65;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	@media (min-width: 1600px) {
+		.bilingual-notes {
+			position: absolute;
+			top: calc(76px + clamp(132px, 7.5vw, 144px));
+			left: 50%;
+			z-index: 3;
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 24px;
+			width: min(1488px, calc(var(--viewport-width, 100vw) - 48px));
+			transform: translateX(-50%);
+			pointer-events: none;
+		}
+
+		.bilingual-note--source {
+			margin-top: -36px;
+			transform: rotate(-2.4deg);
+		}
+
+		.bilingual-note--target {
+			margin-top: 46px;
+			transform: rotate(2.2deg);
+		}
+	}
+
+	@media (max-width: 900px) {
+		.output-list {
+			grid-template-columns: 1fr;
+		}
+
+		.check-card {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.how-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.info-card {
+			padding: 20px;
+		}
+
+		.output-item {
+			padding: 16px;
+		}
+
+		.mock-foot .mock-badge {
+			margin-left: 0;
+			width: 100%;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.hero-title {
+			letter-spacing: -0.03em;
+		}
+	}
+</style>

@@ -1,0 +1,761 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="How to Translate a Spanish Voicemail to English"
+	description="Learn how to find a Spanish voicemail on iPhone or Android, translate its transcript into English, and check callback details against the recording."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="guide" />
+
+		<main id="main" class="guide-main" tabindex="-1">
+			<div class="wrap">
+				<div class="guide-inner">
+					<p class="preview-pill">
+						<span class="preview-pill__icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+								<path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10Z"></path>
+							</svg>
+						</span>
+						<span class="preview-pill__body">
+							<span class="preview-pill__text">
+								{liveAudioProfile === 'live'
+									? 'Local preview — opt-in translation via Groq'
+									: liveAudioProfile === 'test'
+										? 'Local preview — synthetic audio-result test'
+										: 'Local preview — audio stays in your browser; translation off'}
+							</span>
+							<a class="preview-pill__link" href="/#results">
+								See the example <span aria-hidden="true">→</span>
+							</a>
+						</span>
+					</p>
+
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Spanish voicemail</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Voicemail guide</p>
+						<h1 class="guide-title" id="page-title">
+							How to Translate a Spanish Voicemail to English
+						</h1>
+						<p class="page-lede">
+							If your phone shows a Spanish voicemail transcript, check it for misheard words,
+							translate that text into English, then replay the recording to confirm the
+							important details. If you only have the voicemail audio, start with the recording
+							and transcribe it first.
+						</p>
+						<p class="guide-scope">
+							For a voice note received in a chat instead, see{' '}
+							<a href="/guides/translate-spanish-voice-messages/">how to translate Spanish voice messages</a>.
+						</p>
+						<p class="guide-scope">
+							<strong>Preview note.</strong>{' '}
+							{liveAudioProfile === 'live'
+								? 'This opt-in local profile can replay audio you choose or record and, only after you press Translate audio, convert and send one clip to the local backend and Groq for English text. Nothing is sent automatically; review the result and Groq terms before relying on it. '
+								: liveAudioProfile === 'test'
+									? 'This opt-in local test profile can replay audio you choose or record and, only after you press Translate audio, convert and upload one clip to the local backend for a fixed synthetic result. It does not call Groq or truly translate your audio. '
+									: 'This website can replay audio you choose or record locally, but it does not upload or translate it. '}{' '}
+							You can{' '}
+							<a href="/#results">see a fixed Spanish-to-English example</a> on the homepage.
+							{!liveAudioEnabled && (
+								<>
+									{' '}In a demo-enabled local build, <strong>Run translation demo</strong> sends only a
+									fixed JSON request to the local server, with no audio or file details, and shows a
+									fixed sample.
+								</>
+							)}
+						</p>
+						<nav class="jump-links" aria-label="Jump to a section">
+							<span class="jump-links__label">Jump to</span>
+							<ul>
+								<li><a href="#iphone">iPhone</a></li>
+								<li><a href="#android">Android</a></li>
+								<li><a href="#dial-in">Dial-in voicemail</a></li>
+							</ul>
+						</nav>
+					</header>
+
+					<section id="iphone" class="guide-section" aria-labelledby="iphone-heading">
+						<header class="guide-head">
+							<p class="eyebrow">iPhone</p>
+							<h2 class="guide-heading" id="iphone-heading">Find the voicemail on iPhone</h2>
+						</header>
+						<div class="guide-prose">
+							<p>Open the Phone app and follow the steps for the layout you see:</p>
+							<ol class="guide-steps">
+								<li>
+									<strong>Go to Voicemail.</strong> In the Unified layout, tap{' '}
+									<strong>Calls</strong>, open the filter, and choose{' '}
+									<strong>Voicemails</strong>. In the Classic layout, tap{' '}
+									<strong>Voicemail</strong> directly.
+								</li>
+								<li>
+									<strong>Select and play the message.</strong> Tap the voicemail, then tap Play.
+									Replay it if you need to catch a name, time, or number.
+								</li>
+								<li>
+									<strong>Use Share if it is shown.</strong> Tap Share and choose a destination
+									from the options on your screen. The destinations depend on your device and
+									installed apps; no particular destination is guaranteed.
+								</li>
+								<li>
+									<strong>Check any displayed Spanish transcript.</strong> If a transcript
+									appears below the message, read it after listening and compare uncertain
+									words with the audio. Voicemail transcription is not available in every
+									language or region, so a Spanish transcript may not appear.
+								</li>
+							</ol>
+							<p>
+								Apple Support covers the Phone layouts, playback, Share, and transcript display
+								in <a href="https://support.apple.com/guide/iphone/check-voicemail-iph003dae603/ios">check your voicemail on iPhone</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="android" class="guide-section" aria-labelledby="android-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Android</p>
+							<h2 class="guide-heading" id="android-heading">Find the voicemail on Android</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								These steps are for Phone by Google. Other dialers and carrier voicemail apps
+								can look and behave differently.
+							</p>
+							<ol class="guide-steps">
+								<li>
+									<strong>Open Voicemail.</strong> Open Phone by Google and tap{' '}
+									<strong>Voicemail</strong> at the bottom. If you do not see it, your carrier
+									or device may not offer visual voicemail in the app; use the{' '}
+									<a href="#dial-in">dial-in fallback</a> instead.
+								</li>
+								<li>
+									<strong>Expand and play the message.</strong> Expand the voicemail to show its
+									controls, then tap Play. Replay it to check details.
+								</li>
+								<li>
+									<strong>Choose what to send.</strong> To share the audio recording, expand the
+									message and tap <strong>Send to</strong>, then pick an app.{' '}
+									<strong>Send to</strong> shares the recording, not a translation. If a
+									transcript is shown, tap Share on the transcript to share text instead.
+								</li>
+								<li>
+									<strong>Look for voicemail transcription if needed.</strong> Transcription is
+									only available with some carriers, devices, and regions, and supported
+									languages vary. Open Phone <strong>Settings</strong>, then{' '}
+									<strong>Voicemail</strong>, and look for{' '}
+									<strong>Voicemail transcription</strong>; you can turn it on there if the
+									option is available.
+								</li>
+							</ol>
+							<p>
+								Google’s help covers the Voicemail tab, <strong>Send to</strong>, and transcript
+								sharing in <a href="https://support.google.com/phoneapp/answer/2811844?hl=en">how to check your voicemail</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="translate" class="guide-section" aria-labelledby="translate-heading">
+						<header class="guide-head">
+							<p class="eyebrow">English meaning</p>
+							<h2 class="guide-heading" id="translate-heading">Get the English meaning</h2>
+						</header>
+						<div class="guide-prose">
+							<h3 class="guide-subhead">If you have a Spanish transcript</h3>
+							<ol class="guide-steps">
+								<li>
+									<strong>Check the transcript against the audio.</strong> Fix obvious misheard
+									words, names, or numbers where you can, and replay short phrases that look
+									doubtful.
+								</li>
+								<li>
+									<strong>Remove details you do not need.</strong> Delete names, phone numbers,
+									account numbers, addresses, or other private details before pasting text
+									into a third-party translator.
+								</li>
+								<li>
+									<strong>Set the languages.</strong> In a text translator such as Google
+									Translate, select Spanish as the source and English as the target.
+								</li>
+								<li>
+									<strong>Translate the relevant words.</strong> Paste or type the Spanish text
+									into the input box, then read the English result in the output box. On the
+									desktop site, the translation appears on the right.
+								</li>
+							</ol>
+							<p>
+								Google’s help shows the language selectors and text boxes in{' '}
+								<a href="https://support.google.com/translate/answer/6142478?hl=en">translate written words</a>.
+							</p>
+							<p>
+								A Spanish transcript is a written copy of what was said in Spanish; the English
+								translation is a separate step. A fluent English sentence can still carry the
+								wrong name, amount, or time, so compare it with the original recording before
+								acting on it.
+							</p>
+
+							<h3 class="guide-subhead">If you only have audio</h3>
+							<p>
+								If no transcript is shown, use a trusted service that accepts audio recordings
+								and supports Spanish transcription, then translate the Spanish text into English
+								as a separate step. Check the service and its privacy terms before sharing
+								anyone’s recording, and share only what you need to translate.
+							</p>
+							<p>
+								This website can replay a voicemail file you choose locally, but it cannot
+								translate your audio or send recordings anywhere. The fixed example and the
+								optional local demo sample are fixed content, not translations of your
+								recording; the demo sends only a fixed JSON request to the local server without
+								audio or file details. External services have their own privacy practices,
+								separate from this preview. Read{' '}
+								<a href="/privacy/#processing">how the preview handles data</a> for this site’s
+								limited features.
+							</p>
+						</div>
+					</section>
+
+					<section id="dial-in" class="guide-section" aria-labelledby="dial-in-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Carrier mailbox</p>
+							<h2 class="guide-heading" id="dial-in-heading">
+								What if I can only call voicemail?
+							</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								If visual voicemail is not available, call your voicemail service the way your
+								carrier instructs. In Phone by Google, you can open the Phone app, tap the
+								dialpad, and touch and hold <strong>1</strong>. When calling from another phone,
+								Apple notes that you may need to press <strong>*</strong> or{' '}
+								<strong>#</strong> to bypass your greeting, then enter your voicemail password.
+								Carrier shortcuts vary.
+							</p>
+							<p>
+								Play the message once for the overall meaning, then replay short sections with a
+								notebook ready. Write down familiar words and digits—especially names, times,
+								and numbers—and read digits back to yourself one at a time. The message may
+								exist only in the carrier mailbox, with no audio file to share.
+							</p>
+							<p>
+								If the language or voice is unfamiliar, do not guess at instructions. Ask the
+								caller to send a written message, or ask a trusted bilingual person to listen
+								with you. Use the mailbox’s own replay controls rather than trying to record the
+								call.
+							</p>
+						</div>
+					</section>
+
+					<section id="example" class="guide-section" aria-labelledby="example-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Callback details</p>
+							<h2 class="guide-heading" id="example-heading">Check the callback instructions</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								Here is a short original written example of the kind of Spanish voicemail to
+								check. It is not recorded audio, a transcript from a phone, or output from a
+								translation tool.
+							</p>
+
+							<figure class="guide-example" aria-labelledby="example-caption">
+								<figcaption class="guide-example__caption" id="example-caption">
+									<span class="guide-example__badge">Original written example</span>
+									<span>Written for this guide. Not recorded audio or translation output.</span>
+								</figcaption>
+								<div class="guide-example__pair">
+									<div class="guide-example__phrase">
+										<span class="guide-example__label">Spanish</span>
+										<blockquote lang="es">
+											<p>
+												Hola, soy Ana. Llámame después de las cuatro, no antes. Mi
+												extensión es la dos cero seis.
+											</p>
+										</blockquote>
+									</div>
+									<div class="guide-example__phrase">
+										<span class="guide-example__label">English</span>
+										<blockquote lang="en">
+											<p>
+												Hi, it’s Ana. Call me after four, not before. My extension is
+												two zero six.
+											</p>
+										</blockquote>
+									</div>
+								</div>
+							</figure>
+
+							<p>
+								Replay the message to verify three details before you call back. The caller says
+								to call <strong>after four</strong>, gives extension <strong>206</strong>, and
+								does not say whether that time is morning or evening. Confirm the time of day
+								if it matters; do not assume AM or PM from the recording alone.
+							</p>
+							<p>
+								An extension is an internal number used after reaching a phone system; it is not
+								a callback number. If the message gives a callback number, read the digits back
+								one at a time and dial that number instead of assuming it matches the missed
+								call. Keep the original voicemail available to check uncertain details. For a
+								complete review list, see{' '}
+								<a href="/methodology/#limits">what to check in a translation</a>.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="guide" />
+	</div>
+</Layout>
+
+<style>
+	.guide-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.guide-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.guide-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.guide-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.preview-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		max-width: 100%;
+		margin: 0 0 clamp(18px, 2.5vw, 24px);
+		padding: 8px 18px 8px 8px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: var(--text-body-sm);
+		line-height: 1.45;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.preview-pill__icon {
+		display: inline-grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--color-blue-ink);
+		color: var(--color-white);
+		flex: none;
+	}
+
+	.preview-pill__icon svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.preview-pill__body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		min-width: 0;
+	}
+
+	.preview-pill__text {
+		min-width: 0;
+		text-wrap: pretty;
+	}
+
+	.guide-main .preview-pill__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding-block: 12px;
+		margin-block: -12px;
+		border-radius: 8px;
+		color: var(--color-blue-ink);
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		line-height: 1.45;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.guide-main .preview-pill__link:hover {
+		color: var(--color-ink);
+		text-decoration: underline;
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.guide-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.guide-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.guide-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.guide-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.guide-scope {
+		max-width: 70ch;
+		margin: 14px 0 0;
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.guide-scope strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.jump-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 14px;
+		margin-top: clamp(10px, 1.4vw, 14px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+	}
+
+	.jump-links__label {
+		font-weight: 600;
+		color: var(--color-graphite);
+	}
+
+	.jump-links ul {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 18px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.guide-main .jump-links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.guide-main .jump-links a:hover {
+		color: var(--color-ink);
+		text-decoration-color: var(--color-ink);
+	}
+
+	.guide-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.guide-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.guide-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.guide-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.guide-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.guide-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.guide-prose p + p {
+		margin-top: 14px;
+	}
+
+	.guide-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.guide-steps {
+		margin: 14px 0 0;
+		padding-left: 1.5em;
+		max-width: 70ch;
+	}
+
+	.guide-steps li {
+		padding-left: 4px;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.guide-steps li + li {
+		margin-top: 10px;
+	}
+
+	.guide-steps li::marker {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.guide-steps + p {
+		margin-top: 14px;
+	}
+
+	.guide-subhead {
+		width: 100%;
+		margin: clamp(24px, 3vw, 32px) 0 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem);
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.guide-prose > .guide-subhead:first-child {
+		margin-top: 0;
+	}
+
+	.guide-subhead + p,
+	.guide-subhead + .guide-steps {
+		margin-top: 10px;
+	}
+
+	.guide-example {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-subtle);
+		scroll-margin-top: 24px;
+	}
+
+	.guide-example__caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 10px;
+		font-size: 0.8125rem;
+		font-weight: 400;
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.guide-example__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 11px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.guide-example__pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: clamp(16px, 2vw, 20px);
+	}
+
+	.guide-example__phrase {
+		min-width: 0;
+		padding: clamp(16px, 2.2vw, 24px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+	}
+
+	.guide-example__label {
+		display: block;
+		margin-bottom: 10px;
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.guide-example blockquote p {
+		font-family: var(--font-ui);
+		font-size: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-wrap: pretty;
+	}
+
+	.guide-example + p {
+		margin-top: clamp(18px, 2.4vw, 24px);
+	}
+
+	@media (max-width: 620px) {
+		.guide-example__pair {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.preview-pill {
+			align-items: flex-start;
+			padding: 10px 16px 10px 10px;
+		}
+
+		.preview-pill__icon {
+			margin-top: 1px;
+		}
+
+		.guide-example {
+			padding: 16px;
+		}
+
+		.guide-example__phrase {
+			padding: 16px;
+		}
+	}
+</style>

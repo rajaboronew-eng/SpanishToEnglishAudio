@@ -1,0 +1,796 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="How to Translate Spanish Voice Messages to English"
+	description="Find a Spanish voice note transcript in WhatsApp, Apple Messages or Google Messages, translate it into English, and check what to do if no text appears."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="guide" />
+
+		<main id="main" class="guide-main" tabindex="-1">
+			<div class="wrap">
+				<div class="guide-inner">
+					<p class="preview-pill">
+						<span class="preview-pill__icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+								<path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10Z"></path>
+							</svg>
+						</span>
+						<span class="preview-pill__body">
+							<span class="preview-pill__text">
+								{liveAudioProfile === 'live'
+									? 'Local preview — opt-in translation via Groq'
+									: liveAudioProfile === 'test'
+										? 'Local preview — synthetic audio-result test'
+										: 'Local preview — audio stays in your browser; translation off'}
+							</span>
+							<a class="preview-pill__link" href="/#results">
+								See the example <span aria-hidden="true">→</span>
+							</a>
+						</span>
+					</p>
+
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Spanish voice messages</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Voice message guide</p>
+						<h1 class="guide-title" id="page-title">
+							How to Translate Spanish Voice Messages to English
+						</h1>
+						<p class="page-lede">
+							The common mistake with a Spanish voice note is choosing English for the
+							transcript. For Spanish speech, choose Spanish as the transcript language if the
+							app prompts you; English is the language you choose in the translation step. If
+							you already have a Spanish transcript, skip to{' '}
+							<a href="#translate">Turn the Spanish transcript into English</a>.
+						</p>
+						<p class="guide-scope">
+							<strong>Preview note.</strong>{' '}
+							{liveAudioProfile === 'live'
+								? 'This opt-in local profile can replay audio you choose or record and, only after you press Translate audio, convert and send one clip to the local backend and Groq for English text. Nothing is sent automatically; review the result and Groq terms before relying on it. '
+								: liveAudioProfile === 'test'
+									? 'This opt-in local test profile can replay audio you choose or record and, only after you press Translate audio, convert and upload one clip to the local backend for a fixed synthetic result. It does not call Groq or truly translate your audio. '
+									: 'This website can replay audio you choose or record locally, but it cannot open chats, translate audio, or accept pasted text. '}{' '}
+							You can{' '}
+							<a href="/#results">see the fixed Spanish-to-English example</a> on the homepage.
+							{!liveAudioEnabled && (
+								<>
+									{' '}In a demo-enabled local build, <strong>Run translation demo</strong> sends only a
+									fixed JSON request to the local server, with no audio or file details, and shows a
+									fixed sample.
+								</>
+							)}
+						</p>
+						<nav class="jump-links" aria-label="Jump to a section">
+							<span class="jump-links__label">Jump to</span>
+							<ul>
+								<li><a href="#whatsapp">WhatsApp</a></li>
+								<li><a href="#messages">Other apps</a></li>
+								<li><a href="#translate">Translate</a></li>
+								<li><a href="#no-transcript">No transcript</a></li>
+								<li><a href="#example">Example</a></li>
+							</ul>
+						</nav>
+					</header>
+
+					<section id="whatsapp" class="guide-section" aria-labelledby="whatsapp-heading">
+						<header class="guide-head">
+							<p class="eyebrow">WhatsApp</p>
+							<h2 class="guide-heading" id="whatsapp-heading">
+								How to translate a WhatsApp voice note
+							</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								Labels can vary by app version, but WhatsApp’s announcement gives this path:
+							</p>
+							<ol class="guide-steps">
+								<li>
+									<strong>Open WhatsApp settings.</strong> Go to <strong>Settings</strong>, choose{' '}
+									<strong>Chats</strong>, then choose{' '}
+									<strong>Voice message transcripts</strong>.
+								</li>
+								<li>
+									<strong>Enable it and select Spanish.</strong> Turn voice message transcripts
+									on and select <strong>Spanish</strong> if that language is offered. The feature
+									and its supported languages vary by platform, app version, and region.
+								</li>
+								<li>
+									<strong>Transcribe one voice note.</strong> Open the conversation, press and
+									hold the voice note, and choose <strong>Transcribe</strong> where that option
+									is available.
+								</li>
+								<li>
+									<strong>Read the Spanish result.</strong> Compare the transcript with the voice
+									note if you can, then continue to{' '}
+									<a href="#translate">turn the transcript into English</a>.
+								</li>
+							</ol>
+							<p>
+								WhatsApp describes voice message transcripts as on-device transcription,
+								generated on your device so that no one else, not even WhatsApp, can hear or
+								read your personal messages. That description covers WhatsApp’s transcription
+								step only. It does not cover an external translation service you use afterward.
+							</p>
+							<p>
+								Do not count on a Copy button, automatic English output, or support on every
+								phone. <strong>Transcribe</strong> gives you text in the transcript language you
+								selected; moving that text into English is a separate step.
+							</p>
+							<p>
+								WhatsApp’s announcement explains{' '}
+								<a href="https://blog.whatsapp.com/introducing-voice-message-transcripts">how voice message transcripts work</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="messages" class="guide-section" aria-labelledby="messages-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Other apps</p>
+							<h2 class="guide-heading" id="messages-heading">Other messaging apps</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								These shorter paths cover voice notes in chat apps. For a missed-call voicemail
+								in your phone app, see{' '}
+								<a href="/guides/translate-spanish-voicemail/">how to translate a Spanish voicemail</a>.
+							</p>
+
+							<h3 class="guide-subhead">Apple Messages on iPhone</h3>
+							<p>
+								Open the conversation and check the audio message for a transcript. Apple says
+								audio messages are automatically transcribed in the language chosen in the
+								sender’s Settings, and that audio message transcription is available in select
+								languages. If no text appears, use the{' '}
+								<a href="#no-transcript">fallback for a missing transcript</a>.
+							</p>
+							<p>
+								Apple’s guide covers audio messages and language availability in{' '}
+								<a href="https://support.apple.com/guide/iphone/iph2e42d3117/ios">send and receive audio messages in Messages on iPhone</a>.
+							</p>
+
+							<h3 class="guide-subhead">Google Messages on Android</h3>
+							<p>
+								Open the conversation and look for <strong>View transcript</strong> at the top
+								of the voice message recording. If it is missing, tap your{' '}
+								<strong>Profile picture</strong> or <strong>Initials</strong>, then{' '}
+								<strong>Messages settings</strong>, then{' '}
+								<strong>Voice message transcription</strong>, and turn on{' '}
+								<strong>Show transcripts of voice messages</strong>.
+							</p>
+							<p>
+								Google’s help ties this option to Live Captions: it describes reading a
+								transcript when Live Captions are off and says that with Live Captions on,
+								transcription is available on web. Language support is conditional here too.
+								Google Messages is a chat app, separate from Phone by Google, where missed-call
+								voicemail is handled.
+							</p>
+							<p>
+								Google’s help covers <strong>View transcript</strong> and the setting in{' '}
+								<a href="https://support.google.com/messages/answer/6080324?hl=en">send and read text and voice messages in Google Messages</a>.
+							</p>
+						</div>
+					</section>
+
+					<section id="translate" class="guide-section" aria-labelledby="translate-heading">
+						<header class="guide-head">
+							<p class="eyebrow">English meaning</p>
+							<h2 class="guide-heading" id="translate-heading">
+								Turn the Spanish transcript into English
+							</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								A Spanish transcript is still Spanish text. Translate it only after you have
+								checked it against the voice note as far as you can.
+							</p>
+							<ol class="guide-steps">
+								<li>
+									<strong>Check the transcript against the voice note.</strong> Replay short
+									sections and correct obvious misheard words, names, or numbers in your copy
+									before translating.
+								</li>
+								<li>
+									<strong>Copy or type only the relevant words.</strong> Copy the text if it is
+									selectable; otherwise type the words you need. Do not assume a Copy button is
+									available.
+								</li>
+								<li>
+									<strong>Remove private details you do not need.</strong> Delete names, phone
+									numbers, addresses, account numbers, or other sensitive details before
+									sending text to a third-party translator.
+								</li>
+								<li>
+									<strong>Choose Spanish and English.</strong> In a text translation service such
+									as Google Translate, set the source or <strong>From</strong> language to{' '}
+									<strong>Spanish</strong> and the target or <strong>To</strong> language to{' '}
+									<strong>English</strong>.
+								</li>
+								<li>
+									<strong>Read the English result alongside the previous chat message.</strong>{' '}
+									Compare places, times, names, numbers, and any change of plan. If one detail
+									is unclear, ask for just that detail instead of guessing.
+								</li>
+							</ol>
+							<p>
+								Google’s help shows the language selectors and text box in{' '}
+								<a href="https://support.google.com/translate/answer/6142478?hl=en">translate written words</a>.
+							</p>
+							<p>
+								Use a text translator for text only. It cannot import the voice note audio, and
+								this website does not accept pasted text or sent voice notes. Its local audio
+								controls only replay a clip you choose or record; they do not translate it. The
+								homepage shows a fixed example, and a demo-enabled build can request a fixed
+								sample from the local server without sending audio or file details; neither
+								translates your recording. External translation services have their own privacy
+								practices, separate from this preview.
+							</p>
+						</div>
+					</section>
+
+					<section id="no-transcript" class="guide-section" aria-labelledby="no-transcript-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Missing text</p>
+							<h2 class="guide-heading" id="no-transcript-heading">
+								What if no transcript appears?
+							</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								If the transcript control is missing, open the app settings again and confirm
+								that the feature is on and that Spanish is selected where that choice exists.
+								Some apps or phones do not offer transcription for every language, device, or
+								app version, so a missing control does not always mean you did something wrong.
+							</p>
+							<p>
+								If text appears in the wrong language or looks garbled, compare it with the
+								voice note and replay short sections. Choose Spanish again where the app allows
+								it and try once more. If the output still does not match the speech, treat it as
+								unclear and do not guess.
+							</p>
+							<p>
+								There is a fallback that needs no export or audio file: ask the sender to write
+								the message out. You can send this original reply:
+							</p>
+							<p class="guide-reply">
+								<span class="guide-reply__es" lang="es">“¿Me lo puedes escribir, por favor?”</span>{' '}
+								—{' '}
+								<span class="guide-reply__en" lang="en">“Could you write it out for me, please?”</span>
+							</p>
+							<p>
+								If only one detail is unclear, ask for that detail—a meeting place, time, name,
+								or number—instead of requesting the whole note again. Avoid forwarding private
+								notes to unknown bots, and do not try to bypass restrictions on one-time
+								messages. This guide does not assume a particular export menu or supported file
+								type; the written reply above needs neither.
+							</p>
+						</div>
+					</section>
+
+					<section id="example" class="guide-section" aria-labelledby="example-heading">
+						<header class="guide-head">
+							<p class="eyebrow">Chat example</p>
+							<h2 class="guide-heading" id="example-heading">Check what changed in the chat</h2>
+						</header>
+						<div class="guide-prose">
+							<p>
+								Here is a compact original written example of a chat exchange. It is not
+								recorded audio, a real chat, or output from a translation tool.
+							</p>
+
+							<figure class="guide-example" aria-labelledby="example-caption">
+								<figcaption class="guide-example__caption" id="example-caption">
+									<span class="guide-example__badge">Original written example</span>
+									<span>Written for this guide. Not recorded audio, a real chat, or translation output.</span>
+								</figcaption>
+								<div class="guide-example__stack">
+									<div class="guide-example__phrase">
+										<span class="guide-example__label">Earlier message</span>
+										<blockquote lang="es">
+											<p>“¿Nos vemos en la entrada principal?”</p>
+										</blockquote>
+									</div>
+									<div class="guide-example__phrase">
+										<span class="guide-example__label">Voice note</span>
+										<blockquote lang="es">
+											<p>
+												“Mejor en la entrada de atrás. La de adelante está cerrada.”
+											</p>
+										</blockquote>
+									</div>
+									<div class="guide-example__phrase">
+										<span class="guide-example__label">
+											English meaning of the voice note
+										</span>
+										<blockquote lang="en">
+											<p>“Let’s meet at the back entrance instead. The front one is closed.”</p>
+										</blockquote>
+									</div>
+								</div>
+							</figure>
+
+							<p>
+								The earlier message asks whether you are meeting at the main entrance. The voice
+								note changes the plan: meet at the back entrance instead, because the front one
+								is closed. Translating only the first line could send you to the wrong place,
+								because the voice note is the line that changes the meeting point.
+							</p>
+							<p>
+								Read the English meaning alongside the earlier message, and check places,
+								names, times, and numbers against the voice note. For a fuller review list,
+								see <a href="/methodology/#limits">what to check in a translation</a>.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="guide" />
+	</div>
+</Layout>
+
+<style>
+	.guide-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.guide-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.guide-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.guide-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.preview-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		max-width: 100%;
+		margin: 0 0 clamp(18px, 2.5vw, 24px);
+		padding: 8px 18px 8px 8px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: var(--text-body-sm);
+		line-height: 1.45;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.preview-pill__icon {
+		display: inline-grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--color-blue-ink);
+		color: var(--color-white);
+		flex: none;
+	}
+
+	.preview-pill__icon svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.preview-pill__body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		min-width: 0;
+	}
+
+	.preview-pill__text {
+		min-width: 0;
+		text-wrap: pretty;
+	}
+
+	.guide-main .preview-pill__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding-block: 12px;
+		margin-block: -12px;
+		border-radius: 8px;
+		color: var(--color-blue-ink);
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		line-height: 1.45;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.guide-main .preview-pill__link:hover {
+		color: var(--color-ink);
+		text-decoration: underline;
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.guide-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.guide-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.guide-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.guide-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.guide-scope {
+		max-width: 70ch;
+		margin: 14px 0 0;
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.guide-scope strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.jump-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 14px;
+		margin-top: clamp(10px, 1.4vw, 14px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+	}
+
+	.jump-links__label {
+		font-weight: 600;
+		color: var(--color-graphite);
+	}
+
+	.jump-links ul {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 18px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.guide-main .jump-links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.guide-main .jump-links a:hover {
+		color: var(--color-ink);
+		text-decoration-color: var(--color-ink);
+	}
+
+	.guide-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.guide-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.guide-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.guide-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.guide-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.guide-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.guide-prose p + p {
+		margin-top: 14px;
+	}
+
+	.guide-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.guide-steps {
+		margin: 14px 0 0;
+		padding-left: 1.5em;
+		max-width: 70ch;
+	}
+
+	.guide-steps li {
+		padding-left: 4px;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.guide-steps li + li {
+		margin-top: 10px;
+	}
+
+	.guide-steps li::marker {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.guide-steps + p {
+		margin-top: 14px;
+	}
+
+	.guide-subhead {
+		width: 100%;
+		margin: clamp(24px, 3vw, 32px) 0 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem);
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.guide-prose > .guide-subhead:first-child {
+		margin-top: 0;
+	}
+
+	.guide-subhead + p,
+	.guide-subhead + .guide-steps {
+		margin-top: 10px;
+	}
+
+	.guide-reply {
+		max-width: 70ch;
+		padding: clamp(14px, 2vw, 18px) clamp(16px, 2.4vw, 22px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		color: var(--color-ink);
+		text-wrap: pretty;
+	}
+
+	.guide-reply__es {
+		font-weight: 600;
+	}
+
+	.guide-reply__en {
+		color: var(--color-graphite);
+	}
+
+	.guide-example {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-subtle);
+		scroll-margin-top: 24px;
+	}
+
+	.guide-example__caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 10px;
+		font-size: 0.8125rem;
+		font-weight: 400;
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.guide-example__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 11px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.guide-example__stack {
+		display: grid;
+		gap: 12px;
+		margin-top: clamp(16px, 2vw, 20px);
+	}
+
+	.guide-example__phrase {
+		min-width: 0;
+		padding: clamp(16px, 2.2vw, 22px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+	}
+
+	.guide-example__label {
+		display: block;
+		margin-bottom: 10px;
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.guide-example blockquote p {
+		font-family: var(--font-ui);
+		font-size: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-wrap: pretty;
+	}
+
+	.guide-example + p {
+		margin-top: clamp(18px, 2.4vw, 24px);
+	}
+
+	@media (max-width: 560px) {
+		.preview-pill {
+			align-items: flex-start;
+			padding: 10px 16px 10px 10px;
+		}
+
+		.preview-pill__icon {
+			margin-top: 1px;
+		}
+
+		.guide-example {
+			padding: 16px;
+		}
+
+		.guide-example__phrase {
+			padding: 16px;
+		}
+	}
+</style>

@@ -1,0 +1,333 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="About Spanish Audio Translator | Editorial Approach"
+	description="The scope of the Spanish Audio Translator local preview, including local original-audio playback, how its examples and illustrations are presented, and how corrections are handled."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="about" />
+
+		<main id="main" class="about-main" tabindex="-1">
+			<div class="wrap">
+				<div class="about-inner">
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">About</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Spanish audio translation</p>
+						<h1 class="about-title" id="page-title">About Spanish Audio Translator</h1>
+						<p class="page-lede">
+							Someone may want to understand a saved Spanish voice note before an appointment,
+							or confirm that an English translation gets a detail such as the time right.
+							Spanish Audio Translator is being designed for that practical need: an English
+							translation that preserves the speaker’s meaning well enough to support the same
+							decision as the Spanish.
+						</p>
+						<p class="scope-note">
+							{liveAudioEnabled ? (
+								<>
+									<strong>Current scope.</strong> This opt-in local preview lets you choose or record
+									audio for original playback and includes a separate <strong>Translate audio</strong>{' '}
+									action that converts and uploads one clip to the local backend
+									{liveAudioProfile === 'live'
+										? ' and sends it to Groq for English text only. Nothing is sent automatically; Groq handling follows Groq&rsquo;s own terms and privacy policy, and this is not a production service.'
+										: ' for a fixed synthetic result without calling Groq. The result is not a translation of your audio.'}{' '}
+									No generated English playback is produced.
+								</>
+							) : (
+								<>
+									<strong>Current scope.</strong> This local preview lets you choose or record audio
+									for original playback and offers fixed sample text. It does not upload or
+									translate your audio, transcribe it, or generate English playback. In a
+									demo-enabled local build, <strong>Run translation demo</strong> sends only a fixed
+									JSON request to the local server, with no audio or file details, and shows a
+									fixed sample.
+								</>
+							)}
+						</p>
+					</header>
+
+					<section id="team" class="about-section" aria-labelledby="team-heading">
+						<header class="about-head">
+							<p class="eyebrow">Project background</p>
+							<h2 class="about-heading" id="team-heading">About the project</h2>
+						</header>
+						<div class="about-prose">
+							<p>
+								Spanish Audio Translator is presented as a local design preview of a
+								Spanish-to-English audio translation concept.{' '}
+								{liveAudioEnabled
+									? 'This opt-in loopback build includes an explicit audio-translation test or live path; it is not a production or commercial translation service.'
+									: 'It is not a live translation service.'} No individual publisher, owner, or editorial team is identified for this
+								preview.
+							</p>
+						</div>
+					</section>
+
+					<section id="editorial" class="about-section" aria-labelledby="editorial-heading">
+						<header class="about-head">
+							<p class="eyebrow">Editorial approach</p>
+							<h2 class="about-heading" id="editorial-heading">
+								Examples, illustrations, and accuracy
+							</h2>
+						</header>
+						<div class="about-prose">
+							<p>
+								On the homepage, you can <a href="/#results">see the translation example</a>. It
+								is a sample pair chosen to show the intended result, not a transcript or
+								translation of audio you choose or record. In a demo-enabled local build, the
+								optional local demo can also display a fixed English sample from the local
+								server; it is not produced from your audio.
+							</p>
+							<p>
+								The homepage’s meeting-time example and the Methodology page’s quantity
+								correction make a specific risk concrete: the final detail changes what was
+								meant. If the English keeps only the first detail, it can sound fluent while
+								sending someone to the wrong time or amount.
+							</p>
+							<p>
+								The Methodology passage is labeled as an illustration. Its caption states that it
+								was authored for the page and is not recorded audio, model output, or test
+								evidence.
+							</p>
+							<p>
+								The Methodology page also outlines{' '}
+								<a href="/methodology/#tests">how translation quality would be evaluated</a>{' '}
+								through planned checks that focus on meaning-changing errors rather than polished
+								phrasing. Those checks have not been completed, and no accuracy score or
+								benchmark is claimed for this preview.
+							</p>
+						</div>
+					</section>
+
+					<section id="corrections" class="about-section" aria-labelledby="corrections-heading">
+						<header class="about-head">
+							<p class="eyebrow">Corrections</p>
+							<h2 class="about-heading" id="corrections-heading">Corrections and updates</h2>
+						</header>
+						<div class="about-prose">
+							<p>
+								A useful correction points to a short, specific passage and explains the meaning
+								that was intended. The Methodology page’s{' '}
+								<a href="/methodology/#changes">corrections guidance</a> covers helpful details,
+								such as the approximate Spanish wording and English text, and what personal
+								information to redact.
+							</p>
+							<p>
+								This preview does not collect corrections or provide a verified correction
+								channel. No contact form or submission route is offered here. You can{' '}
+								<a href="/contact/#report">prepare a correction note</a> on the Contact page to
+								keep for your own records; copying it does not send it.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="about" />
+	</div>
+</Layout>
+
+<style>
+	.about-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.about-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.about-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.about-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.about-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.about-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.about-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.about-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 2.4vw, 24px) clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.about-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.about-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.about-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.about-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.about-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.about-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.about-prose p + p {
+		margin-top: 14px;
+	}
+
+	.about-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 560px) {
+		.scope-note {
+			padding: 18px;
+		}
+	}
+</style>

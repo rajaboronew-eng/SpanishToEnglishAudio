@@ -1,5 +1,27 @@
 # build output
 dist/
+dist-mock/
+dist-limited/
+dist-turnstile/
+dist-provider-circuit/
+dist-budget-guard/
+dist-live-audio-test/
+dist-live-audio/
+
+# local Wrangler preview state
+.wrangler/
+.wrangler-usage-state/
+.wrangler-limited-state/
+.wrangler-turnstile-state/
+.wrangler-provider-circuit-state/
+.wrangler-budget-guard-state/
+.wrangler-live-audio-test-state/
+.wrangler-live-audio-state/
+
+# local server-only test configuration
+.turnstile.local.env
+.live-audio.local.env
+.dev.vars*
 
 # generated types
 .astro/
@@ -22,3 +44,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+.dev.vars
+.dev.vars.*

@@ -1,0 +1,573 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const reportTemplate = `Page or section:
+Issue type:
+Action or phrase:
+Expected result or intended meaning:
+Observed result:
+Optional browser:
+`;
+
+const liveAudioTestChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true';
+const liveAudioLiveChoice = import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true';
+const liveAudioProfile =
+	liveAudioTestChoice && !liveAudioLiveChoice ? 'test' : liveAudioLiveChoice && !liveAudioTestChoice ? 'live' : '';
+const liveAudioEnabled = liveAudioProfile !== '';
+---
+
+<Layout
+	title="Contact and Corrections | Spanish Audio Translator"
+	description="How to prepare a short report about the fixed example or a website issue, and which details to leave out before copying a note."
+>
+	<div>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<SiteHeader isHome={false} currentPage="contact" />
+
+		<main id="main" class="contact-main" tabindex="-1">
+			<div class="wrap">
+				<div class="contact-inner">
+					<p class="preview-pill">
+						<span class="preview-pill__icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+								<path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10Z"></path>
+							</svg>
+						</span>
+						<span class="preview-pill__body">
+							<span class="preview-pill__text">
+								{liveAudioProfile === 'live'
+									? 'Local preview — opt-in translation via Groq'
+									: liveAudioProfile === 'test'
+										? 'Local preview — synthetic audio-result test'
+										: 'Local preview — audio stays in your browser; translation off'}
+							</span>
+							<a class="preview-pill__link" href="/#results">
+								See the example <span aria-hidden="true">→</span>
+							</a>
+						</span>
+					</p>
+
+					<nav class="breadcrumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href="/">Home</a></li>
+							<li class="breadcrumbs__sep" aria-hidden="true">→</li>
+							<li><span aria-current="page">Contact</span></li>
+						</ol>
+					</nav>
+
+					<header class="page-intro">
+						<p class="eyebrow">Feedback notes</p>
+						<h1 class="contact-title" id="page-title">Contact and corrections</h1>
+						<p class="page-lede">
+							You can copy a report template below. This preview has no contact or audio
+							submission channel, so no report or audio is sent.
+						</p>
+						<p class="scope-note">
+							<strong>No contact channel is available.</strong> This local preview has no form,
+							email address, or monitored inbox, and no reply can be promised. A copied note is
+							only for your own records.{' '}
+							{liveAudioEnabled ? (
+								<>
+									The optional audio translation path on the homepage is separate from this Contact
+									page and sends a converted clip only after its own explicit action.{' '}
+									{liveAudioProfile === 'live'
+										? 'That path uses the local backend, Groq and Cloudflare Turnstile; it is not a contact channel.'
+										: 'That path uses a fixed synthetic local test result and Cloudflare Turnstile; it is not a contact channel.'}
+								</>
+							) : (
+								<>
+									In a demo-enabled local build, <strong>Run translation demo</strong> on the
+									homepage sends only a fixed JSON request to the local server; it is not a contact
+									or submission channel and includes no audio or file details.
+								</>
+							)}
+						</p>
+					</header>
+
+					<section id="report" class="contact-section" aria-labelledby="report-heading">
+						<header class="contact-head">
+							<p class="eyebrow">Preparing a note</p>
+							<h2 class="contact-heading" id="report-heading">Describe the problem</h2>
+						</header>
+						<div class="contact-prose">
+							<p>
+								A useful report is specific and short. There are two common kinds: a correction to
+								the fixed example, and a problem with a control on the site.
+							</p>
+							<p>
+								<strong>For a correction to the fixed example,</strong> identify the short public
+								phrase, the meaning in question, and the suggested correction. You can review the
+								example at <a href="/#results">the English translation example</a>. The sentence pair
+								is fixed and public; audio you choose or record stays local until an explicit
+								translation action and is not submitted through this Contact page.
+							</p>
+							<p>
+								<strong>For a broken control,</strong> identify the page, the action you took, the
+								result you expected, and what happened instead. A browser or device name is optional,
+								and the page does not detect those details for you. To check what a translation
+								should preserve, see <a href="/methodology/#limits">what to check in a translation</a>.
+							</p>
+							<p>
+								As a hypothetical example, a report might describe a copy control that leaves the
+								clipboard unchanged when pressed. That is only an illustration of the details worth
+								including, not a known bug in this preview.
+							</p>
+						</div>
+
+						<div class="template-panel">
+							<div class="template-head">
+								<h3 class="template-title" id="template-title">Report template</h3>
+								<button type="button" class="btn btn--secondary" id="copy-report" hidden>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+										<rect x="9" y="9" width="10" height="10" rx="2"></rect>
+										<path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+									</svg>
+									<span id="copy-report-label">Copy report template</span>
+								</button>
+							</div>
+							<pre class="template-text" id="report-template" tabindex="0" aria-labelledby="template-title">{reportTemplate}</pre>
+							<p class="template-note">
+								The button copies the blank template only. Paste it into your own notes and
+								complete the fields there.
+							</p>
+							<p class="copy-status" id="copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
+						</div>
+					</section>
+
+					<section id="privacy" class="contact-section" aria-labelledby="privacy-heading">
+						<header class="contact-head">
+							<p class="eyebrow">Before you copy</p>
+							<h2 class="contact-heading" id="privacy-heading">What to leave out</h2>
+						</header>
+						<div class="contact-prose">
+							<p>
+								Leave out private recordings, full transcripts, personal identifiers such as names,
+								phone numbers, addresses, or account numbers, passwords or other credentials, and
+								screenshots that show private details.
+							</p>
+							<p>
+								Copying places only the blank template on your clipboard. The page does not read your
+								clipboard, save a draft, attach files, or send anything. The privacy page explains{' '}
+								<a href="/privacy/#retention">what stays in your browser</a>.
+							</p>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<SiteFooter isHome={false} currentPage="contact" />
+	</div>
+</Layout>
+
+<script>
+	const copyBtn = document.getElementById('copy-report');
+	const copyLabel = document.getElementById('copy-report-label');
+	const template = document.getElementById('report-template');
+	const statusEl = document.getElementById('copy-status');
+	let copyResetTimer = 0;
+
+	function setStatus(message: string, tone: 'info' | 'error' = 'info') {
+		if (!statusEl) return;
+		statusEl.textContent = message;
+		if (tone === 'error') {
+			statusEl.dataset.tone = 'error';
+		} else {
+			delete statusEl.dataset.tone;
+		}
+	}
+
+	function resetCopyButton() {
+		window.clearTimeout(copyResetTimer);
+		if (copyLabel) copyLabel.textContent = 'Copy report template';
+	}
+
+	if (copyBtn && template) {
+		copyBtn.hidden = false;
+
+		copyBtn.addEventListener('click', async () => {
+			const text = template.textContent ?? '';
+			if (!text.trim()) return;
+
+			try {
+				if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+					throw new Error('Clipboard API unavailable');
+				}
+				await navigator.clipboard.writeText(text);
+				if (copyLabel) copyLabel.textContent = 'Copied';
+				window.clearTimeout(copyResetTimer);
+				copyResetTimer = window.setTimeout(resetCopyButton, 2400);
+				setStatus('Report template copied to the clipboard.');
+			} catch (error) {
+				resetCopyButton();
+				setStatus(
+					'Couldn’t copy automatically. Select the template above and use your device’s Copy command or Ctrl+C.',
+					'error',
+				);
+			}
+		});
+	}
+</script>
+
+<style>
+	.contact-main {
+		padding-top: clamp(18px, 3vw, 28px);
+		padding-bottom: clamp(28px, 4vw, 48px);
+		font-family: var(--font-ui);
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+	}
+
+	.contact-inner {
+		width: 100%;
+		max-width: var(--article-max);
+		min-width: 0;
+		margin-inline: auto;
+	}
+
+	.contact-main a {
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration-color: var(--color-blue);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.contact-main a:hover {
+		text-decoration-color: var(--color-ink);
+	}
+
+	.preview-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		max-width: 100%;
+		margin: 0 0 clamp(18px, 2.5vw, 24px);
+		padding: 8px 18px 8px 8px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: var(--text-body-sm);
+		line-height: 1.45;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.preview-pill__icon {
+		display: inline-grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--color-blue-ink);
+		color: var(--color-white);
+		flex: none;
+	}
+
+	.preview-pill__icon svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.preview-pill__body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		min-width: 0;
+	}
+
+	.preview-pill__text {
+		min-width: 0;
+		text-wrap: pretty;
+	}
+
+	.contact-main .preview-pill__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding-block: 12px;
+		margin-block: -12px;
+		border-radius: 8px;
+		color: var(--color-blue-ink);
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		line-height: 1.45;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.contact-main .preview-pill__link:hover {
+		color: var(--color-ink);
+		text-decoration: underline;
+	}
+
+	.breadcrumbs {
+		margin: 0 0 clamp(24px, 3vw, 32px);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+	}
+
+	.breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.contact-main .breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-weight: 500;
+		text-decoration-color: var(--color-silver);
+	}
+
+	.contact-main .breadcrumbs a:hover {
+		color: var(--color-ink);
+	}
+
+	.breadcrumbs [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.breadcrumbs__sep {
+		color: var(--color-smoke);
+	}
+
+	.page-intro {
+		text-align: left;
+	}
+
+	.contact-main .eyebrow {
+		color: var(--color-blue-ink);
+	}
+
+	.page-intro .eyebrow {
+		margin-bottom: 10px;
+	}
+
+	.contact-title {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(2.125rem, 1rem + 3.2vw, 4rem);
+		font-weight: 900;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.page-lede {
+		max-width: 68ch;
+		margin: clamp(14px, 2vw, 18px) 0 0;
+		font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 2.4vw, 24px) clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-subtle);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.scope-note strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.contact-section {
+		scroll-margin-top: 24px;
+		margin-top: clamp(40px, 5vw, 72px);
+	}
+
+	.contact-head {
+		margin: 0 0 clamp(14px, 2vw, 20px);
+		text-align: left;
+	}
+
+	.contact-head .eyebrow {
+		margin-bottom: 8px;
+	}
+
+	.contact-heading {
+		width: 100%;
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		text-align: left;
+		text-wrap: balance;
+	}
+
+	.contact-prose {
+		width: 100%;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.contact-prose p {
+		max-width: 70ch;
+		font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.contact-prose p + p {
+		margin-top: 14px;
+	}
+
+	.contact-prose strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.template-panel {
+		width: 100%;
+		margin: clamp(18px, 2.4vw, 24px) 0 0;
+		padding: clamp(18px, 3vw, 28px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+		text-align: left;
+	}
+
+	.template-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 16px;
+		margin-bottom: clamp(14px, 2vw, 18px);
+	}
+
+	.template-title {
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+		text-wrap: balance;
+	}
+
+	.template-head .btn {
+		min-height: 44px;
+		padding: 0 20px;
+		font-size: var(--text-body-sm);
+	}
+
+	.template-text {
+		margin: 0;
+		padding: clamp(16px, 2.4vw, 22px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+		font-family: var(--font-ui);
+		font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+		font-weight: 400;
+		line-height: 1.7;
+		color: var(--color-graphite);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		user-select: text;
+	}
+
+	.template-text:focus-visible {
+		outline-offset: 2px;
+	}
+
+	.template-note {
+		max-width: 70ch;
+		margin-top: clamp(12px, 1.8vw, 16px);
+		font-size: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+		line-height: 1.6;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.copy-status {
+		width: fit-content;
+		max-width: 100%;
+		margin-top: 14px;
+		padding: 10px 16px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: left;
+		text-wrap: pretty;
+	}
+
+	.copy-status:empty {
+		display: none;
+	}
+
+	.copy-status[data-tone='error'] {
+		border-color: var(--color-ash);
+		background: #fff7ed;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 560px) {
+		.preview-pill {
+			align-items: flex-start;
+			padding: 10px 16px 10px 10px;
+		}
+
+		.preview-pill__icon {
+			margin-top: 1px;
+		}
+
+		.scope-note {
+			padding: 18px;
+		}
+
+		.template-panel {
+			padding: 18px;
+		}
+
+		.template-text {
+			padding: 16px;
+		}
+	}
+</style>

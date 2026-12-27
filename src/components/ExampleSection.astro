@@ -1,0 +1,206 @@
+<section id="results" class="section example-section" aria-labelledby="example-heading">
+	<div class="wrap">
+		<article class="example-card panel-width" id="example-details" aria-labelledby="example-heading">
+			<div class="example-head">
+				<span class="eyebrow">Fixed sample</span>
+				<h2 class="example-title" id="example-heading" tabindex="-1">English translation example</h2>
+			</div>
+
+			<div class="example-body">
+				<p class="example-intro">
+					A fixed sentence pair that shows the intended result. It is not a transcript or translation of audio you choose or record, and resetting it leaves your local audio alone.
+				</p>
+
+				<div class="example-grid">
+					<figure class="phrase">
+						<figcaption class="phrase__label">
+							<span class="phrase-chip">Spanish source</span>
+						</figcaption>
+						<blockquote class="phrase__text" lang="es">
+							<p>La reunión no es a las dos. Es a las tres.</p>
+						</blockquote>
+					</figure>
+					<figure class="phrase">
+						<figcaption class="phrase__label">
+							<span class="phrase-chip">English meaning</span>
+						</figcaption>
+						<blockquote class="phrase__text" lang="en">
+							<p id="example-english">The meeting isn’t at two. It’s at three.</p>
+						</blockquote>
+					</figure>
+				</div>
+
+				<p class="example-explain">
+					<strong>Why three?</strong> The Spanish sentence first rules out two o’clock and then gives three as the meeting time. If the negation were dropped, the English would schedule the meeting for two instead.
+				</p>
+
+				<div class="example-actions">
+					<button type="button" class="btn btn--secondary" id="copy-example">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<rect x="9" y="9" width="10" height="10" rx="2"></rect>
+							<path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+						</svg>
+						<span id="copy-example-label">Copy English text</span>
+					</button>
+					<button type="button" class="btn btn--quiet" id="reset-preview">Reset example</button>
+				</div>
+			</div>
+		</article>
+
+		<p class="demo-status" id="demo-status" role="status" aria-live="polite" aria-atomic="true"></p>
+	</div>
+</section>
+
+<style>
+	.example-card {
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-card);
+		background: var(--color-white);
+		box-shadow: var(--shadow-xl);
+		scroll-margin-top: 24px;
+	}
+
+	.example-head {
+		padding: clamp(20px, 3vw, 36px);
+	}
+
+	.example-head .eyebrow {
+		margin-bottom: 12px;
+	}
+
+	.example-title {
+		margin: 0;
+		font-size: clamp(1.75rem, 4vw, 3rem);
+		font-weight: 700;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--color-ink);
+		text-wrap: balance;
+	}
+
+	.example-title:focus {
+		outline: none;
+	}
+
+	.example-body {
+		display: grid;
+		gap: clamp(18px, 2.5vw, 24px);
+		padding: clamp(20px, 3vw, 36px);
+		border-top: 1px solid var(--color-silver);
+	}
+
+	.example-intro {
+		max-width: 68ch;
+		font-size: var(--text-body);
+		line-height: 1.62;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.example-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(16px, 2vw, 20px);
+	}
+
+	.phrase {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-width: 0;
+		padding: clamp(16px, 2.5vw, 24px);
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-inner);
+		background: var(--color-paper);
+	}
+
+	.phrase-chip {
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 11px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-white);
+		font-family: var(--font-ui);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-blue-ink);
+	}
+
+	.phrase__text {
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+		color: var(--color-ink);
+		user-select: text;
+		text-wrap: pretty;
+	}
+
+	.example-explain {
+		max-width: 68ch;
+		font-size: var(--text-body);
+		line-height: 1.65;
+		color: var(--color-graphite);
+		text-wrap: pretty;
+	}
+
+	.example-explain strong {
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.example-actions {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.example-actions .btn {
+		min-height: 46px;
+		font-size: var(--text-body-sm);
+	}
+
+	.demo-status {
+		display: block;
+		width: fit-content;
+		max-width: calc(100% - 8px);
+		margin: 14px auto 0;
+		padding: 10px 16px;
+		border: 1px solid var(--color-silver);
+		border-radius: var(--radius-pill);
+		background: var(--color-paper);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: var(--color-graphite);
+		text-align: center;
+	}
+
+	.demo-status:empty {
+		display: none;
+	}
+
+	.demo-status[data-tone='error'] {
+		border-color: var(--color-ash);
+		background: #fff7ed;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 680px) {
+		.example-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 440px) {
+		.example-actions .btn {
+			width: 100%;
+		}
+	}
+</style>

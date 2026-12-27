@@ -1,0 +1,154 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+	isHome?: boolean;
+	currentPage?: 'home' | 'methodology' | 'about' | 'contact' | 'privacy' | 'terms' | 'guide';
+}
+
+const { isHome = true, currentPage = 'home' } = Astro.props;
+const homeBase = isHome ? '' : '/';
+const turnstileTestEnabled =
+	import.meta.env.PUBLIC_ENABLE_TURNSTILE_TEST === 'true' &&
+	Boolean(import.meta.env.PUBLIC_TURNSTILE_SITEKEY);
+const liveAudioTestEnabled =
+	import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST === 'true' &&
+	import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO !== 'true';
+const liveAudioLiveEnabled =
+	import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO === 'true' &&
+	import.meta.env.PUBLIC_ENABLE_LIVE_AUDIO_TEST !== 'true';
+---
+
+<footer class="site-footer">
+	<div class="wrap site-footer__inner">
+		<div class="footer-brand">
+			<a class="brand brand--footer" href="/" aria-label="Spanish Audio Translator home">
+				<BrandMark size={28} />
+				<span class="brand__name">Spanish Audio Translator</span>
+			</a>
+			<p class="footer-note">
+				{liveAudioLiveEnabled ? (
+					<>
+						Opt-in local live-translation preview. Audio stays in this browser until you press{' '}
+						<strong>Translate audio</strong>; that explicit action converts the clip and uploads it to the
+						local backend, which sends it to Groq. Cloudflare Turnstile verifies the request. Translation
+						is not a production service, and Groq handling is governed by Groq&apos;s terms and privacy
+						policy.
+					</>
+				) : liveAudioTestEnabled ? (
+					<>
+						Opt-in local live-audio test profile. Audio you choose or record stays in this browser. Pressing{' '}
+						<strong>Translate audio</strong> converts and uploads the clip to the local backend and returns
+						a fixed synthetic result; no Groq request is made. Cloudflare Turnstile verifies the request.
+					</>
+				) : (
+					<>
+						Local design preview. Audio you choose or record stays in this browser and is never sent;
+						translation is off. An optional local demo requests only a fixed sample from the local server.
+						{turnstileTestEnabled && ' In the Turnstile test build, Cloudflare first receives a verification request.'}
+					</>
+				)}
+			</p>
+		</div>
+		<nav class="footer-nav" aria-label="Footer">
+			<a href={`${homeBase}#results`}>Example</a>
+			<a href={`${homeBase}#upload`}>Choose audio</a>
+			<a href={`${homeBase}#record`}>Record voice</a>
+			<a href={`${homeBase}#how`}>How it works</a>
+			<a
+				href="/methodology/"
+				aria-current={currentPage === 'methodology' ? 'page' : undefined}
+			>
+				Methodology
+			</a>
+			<a href="/about/" aria-current={currentPage === 'about' ? 'page' : undefined}>
+				About
+			</a>
+			<a href="/contact/" aria-current={currentPage === 'contact' ? 'page' : undefined}>
+				Contact
+			</a>
+			<a href="/privacy/" aria-current={currentPage === 'privacy' ? 'page' : undefined}>
+				Privacy
+			</a>
+			<a href="/terms/" aria-current={currentPage === 'terms' ? 'page' : undefined}>
+				Terms of Use
+			</a>
+			<a href={`${homeBase}#questions`}>Questions</a>
+		</nav>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: clamp(24px, 4vw, 48px);
+		border-top: 1px solid var(--color-silver);
+		padding-block: clamp(28px, 4vw, 40px);
+	}
+
+	.site-footer__inner {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 20px 32px;
+	}
+
+	.footer-brand {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.brand--footer {
+		font-size: 0.875rem;
+	}
+
+	.footer-note {
+		max-width: 48ch;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: var(--color-graphite);
+	}
+
+	.footer-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 22px;
+	}
+
+	.footer-nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-graphite);
+		font-size: var(--text-body-sm);
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 0.18s ease;
+	}
+
+	.footer-nav a:hover {
+		color: var(--color-ink);
+	}
+
+	.footer-nav a[aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 500;
+		text-decoration: underline;
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 4px;
+	}
+
+	@media (max-width: 720px) {
+		.site-footer__inner {
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.footer-nav {
+			gap: 0 18px;
+		}
+	}
+</style>
